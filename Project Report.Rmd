@@ -3,10 +3,10 @@ title: "Statistics Anxiety and Academic Attainment"
 author: "Emma Crawford, Alice Miller, Leah Cookson, Alexandra Anderson"
 date: "2026-11-19"
 output:
-  pdf_document:
-    latex_engine: xelatex
   html_document:
     df_print: paged
+  pdf_document:
+    latex_engine: xelatex
 ---
 
 ```{r setup, include=FALSE}
@@ -372,12 +372,11 @@ exclusion_flow <- tibble(
     Excluded = lag(N) - N
   )
 
-knitr::kable(exclusion_flow, caption = "Participant exclusions at each stage of data preparation")
+knitr::kable(exclusion_flow, caption = "Table 1: Participant exclusions at each stage of data preparation")
 ```
 
 Additional checks identified 21 participants (1.4%) with constant responses on at least one anxiety scale and five (0.3%) who completed the survey in under 10 minutes. None of the five rapid respondents showed straight-lining or failed any recorded attention checks. We retained these participants because neither pattern alone provided sufficient evidence of inattention.
 
-After applying the anxiety-scale completeness criteria, the final sample contained 1,501 participants (11.9% of the original dataset) across 19 of the original 93 surveys. Survey representation differed substantially, with Sussex contributing 21.9% of the final sample compared with 3.3% originally. This introduces potential selection bias and limits generalisability, which cannot be fully addressed by including survey fixed effects.
 
 ```{r validation-export, include=FALSE}
 # Final validation of the cleaned dataset
@@ -403,9 +402,11 @@ write_csv(exclusion_flow, "exclusion_flow.csv")
 
 ### Anxiety measures and scoring
 
-The next step is to construct reliable anxiety scores from the questionnaire results. The SMARVUS survey includes four anxiety scales, two measuring statistics anxiety and two measuring mathematics anxiety. The original instruments are the Statistics Anxiety Rating Scale (STARS; Q7.1_1–Q7.1_23, 23 questions) and the Revised Mathematics Anxiety Rating Scale (RMARS; Q8.2_1–Q8.2_24, 24 questions). Because these two scales differ slightly, STARS includes questions on fear of asking for help, whereas RMARS does not. The SMARVUS authors also created modified versions of each scale that swap the subject wording: a mathematics version of STARS (STARS-M; Q8.1_1–Q8.1_20, 20 questions) and a statistics version of RMARS (RMARS-S; Q7.2_1–Q7.2_23, 23 questions). Including all four scales allows us to test whether statistics anxiety and mathematics anxiety are genuinely distinct constructs or are testing the same thing.
+#### Overview of the Four Anxiety Scales
 
-All items across the four scales are rated on a 1–5 scale, where 5 represents a high anxiety and 1 a low anxiety. Two of the attention-check items used in the previous section sit directly at the end of the STARS and STARS-M blocks (Q7.1_24 and Q8.1_21), so these were excluded when selecting the scale items.
+Following the attainment standardisation and quality screening above, the next step is to construct  anxiety scores from the questionnaire. The SMARVUS survey includes four anxiety scales, two measuring statistics anxiety and two measuring mathematics anxiety. The two original Surveys are the Statistics Anxiety Rating Scale (STARS, with 23 questions) and the Revised Mathematics Anxiety Rating Scale (R-MARS, with 20 questions). These two scales cover slightly different aspects of anxiety foe example, STARS includes items on fear of asking for help, whereas R-MARS does not. SO the SMARVUS authors also created modified versions that swap the subject wording, a mathematics version of STARS (STARS-M, with 23 items) and a statistics version of R-MARS (R-MARS-S, with 20 items). Including all four scales allows us to test whether statistics anxiety and mathematics anxiety are distinct constructs rather than measuring the same underlying anxiety.
+
+All items across the four scales are rated on a 1–5 scale, where 1 represents low anxiety and 5 represents high anxiety. Three questions in STARS and one in R-MARS are apart of both versions of their statistical and mathematical versions of the surveys. These shared questions were included when scoring STARS-M and R-MARS-S so that each modified scale matched the structure of its original Survery. Also, the final four items in the R-MARS and R-MARS-S surverys (`R-MARS-NUM` and `R-MARS-S-NUM`) were added by Terry et al. (2023) as a comparison of alternative item wordings rather than part of the standard 20-item questionnaires, and were therefore excluded.
 
 
 #### Investigating Missing Entries
@@ -414,28 +415,34 @@ Before calculating any scores, we checked that all observed responses fell withi
 
 ```{r anxiety-missing-check, include=FALSE}
 # Pull out the item columns for each of the four anxiety scales
-stars_items   <- smarvus_clean %>% select(Q7.1_1:Q7.1_23)
-rmars_s_items <- smarvus_clean %>% select(Q7.2_1:Q7.2_23)
-stars_m_items <- smarvus_clean %>% select(Q8.1_1:Q8.1_20)
-rmars_items   <- smarvus_clean %>% select(Q8.2_1:Q8.2_24)
+stars_cols   <- paste0("Q7.1_", 1:23)
+stars_m_cols <- c(paste0("Q8.1_", 1:20), "Q7.1_9", "Q7.1_12", "Q7.1_17")
+rmars_cols   <- paste0("Q8.2_", 1:20)
+rmars_s_cols <- c(paste0("Q7.2_", 1:19), "Q8.2_11")
+
+stars_items   <- smarvus_clean %>% select(all_of(stars_cols))
+stars_m_items <- smarvus_clean %>% select(all_of(stars_m_cols))
+rmars_items   <- smarvus_clean %>% select(all_of(rmars_cols))
+rmars_s_items <- smarvus_clean %>% select(all_of(rmars_s_cols))
 
 stars_na   <- rowSums(is.na(stars_items))
-rmars_s_na <- rowSums(is.na(rmars_s_items))
 stars_m_na <- rowSums(is.na(stars_m_items))
 rmars_na   <- rowSums(is.na(rmars_items))
+rmars_s_na <- rowSums(is.na(rmars_s_items))
 
+n_clean <- nrow(smarvus_clean)
 
 missing_summary <- tibble(
-  Scale = c("STARS", "RMARS-S", "STARS-M", "RMARS"),
-  Items = c(ncol(stars_items), ncol(rmars_s_items), ncol(stars_m_items), ncol(rmars_items)),
+  Scale = c("STARS", "R-MARS-S", "STARS-M", "R-MARS"),
+  Items = c(length(stars_cols), length(rmars_s_cols), length(stars_m_cols), length(rmars_cols)),
   Complete_N = c(sum(stars_na == 0), sum(rmars_s_na == 0), sum(stars_m_na == 0), sum(rmars_na == 0)),
   Partial_Missing_N = c(
     sum(stars_na > 0 & stars_na < 23),
-    sum(rmars_s_na > 0 & rmars_s_na < 23),
-    sum(stars_m_na > 0 & stars_m_na < 20),
-    sum(rmars_na > 0 & rmars_na < 24)
+    sum(rmars_s_na > 0 & rmars_s_na < 20),
+    sum(stars_m_na > 0 & stars_m_na < 23),
+    sum(rmars_na > 0 & rmars_na < 20)
   ),
-  All_Missing_N = c(sum(stars_na == 23), sum(rmars_s_na == 23), sum(stars_m_na == 20), sum(rmars_na == 24)),
+  All_Missing_N = c(sum(stars_na == 23), sum(rmars_s_na == 20), sum(stars_m_na == 23), sum(rmars_na == 20)),
   Min = c(
     min(stars_items, na.rm = TRUE),
     min(rmars_s_items, na.rm = TRUE),
@@ -450,119 +457,81 @@ missing_summary <- tibble(
   )
 )
 
+# Check which universities account for whole-scale missingness (all items NA on at least one scale)
+whole_scale_missing <- smarvus_clean %>%
+  mutate(
+    stars_all_na   = stars_na == 23,
+    rmars_s_all_na = rmars_s_na == 20,
+    stars_m_all_na = stars_m_na == 23,
+    rmars_all_na   = rmars_na == 20
+  ) %>%
+  filter(stars_all_na | rmars_s_all_na | stars_m_all_na | rmars_all_na) %>%
+  group_by(university) %>%
+  summarise(
+    Total_with_any_blank_scale = n(),
+    STARS_blank   = sum(stars_all_na),
+    RMARS_S_blank = sum(rmars_s_all_na),
+    STARS_M_blank = sum(stars_m_all_na),
+    RMARS_blank   = sum(rmars_all_na),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Total_with_any_blank_scale))
+
 ```
 
 ```{r anxiety-missing-table, echo=FALSE}
 knitr::kable(
   missing_summary,
-  format = "latex",
-  booktabs = TRUE,
-  col.names = c(
-  "Scale", "Items", "Complete",
-  "Partially missing", "All missing", "Min", "Max"
-),
-  caption = "NA's and observed response range for each anxiety scale."
+  col.names = c("Scale", "Items", "Complete", "Partially missing", "All missing", "Min", "Max"),
+  caption = paste0("Table 2: Missingness and observed response range for each anxiety scale (N = 1534)")
+)
+```
+
+
+As shown in Table 2, across the 1534, every recorded answer fell within the valid 1–5 range and most participants completed the questionnaire fully. Skipping an entire scale was rare (between 1 and 15 participants per scale) and was spread thinly across different universities rather than one institution skipping a questionnaire. When we first checked the raw R-MARS and R-MARS-S blocks, there looked to be a spike of 4 missing items at Erasmus University Rotterdam ($n = 77$), where no one had answers for the last four questions of either block. Checking the SMARVUS codebook confirmed that those four questions were the comparison numerical items (`R-MARS-NUM` and `R-MARS-S-NUM`) rather than part of the standard 20-item scales.  Once excluded, only a small amount of participants had partially missing responses on the standard scales (between 6 and 35 participants per scale).
+
+#### Scoring Approach and Descriptive Statistics
+
+Because the four scales contain different numbers of items (20 or 23), we scored each questionnaire using the mean item score (ranging from 1 to 5) rather than a raw sum score. Taking the mean puts all four anxiety measures on the same 1–5 scale so they can be compared directly, and prevents participants who skipped one or two items from receiving artificially low scores.
+
+To handle the remaining partial missingness, we applied an 80% completion threshold—requiring at least 19 of 23 items on STARS and STARS-M, and at least 16 of 20 items on R-MARS and R-MARS-S. This retains participants who skipped only one to three questions while still excluding those who left an entire scale or large blocks of items blank. We also restricted the final dataset to participants who met this threshold on all four scales so that the statistics and mathematics anxiety comparisons use the same sample. As a stricter alternative, we constructed a dataset with all NAs across these surveys removed, to test whether partial completion scoring affects our findings in the sensitivity analyses below.
+
+
+```{r score-anxiety-scales, include=FALSE, include=FALSE}
+# Helper function to compute Cronbach's alpha
+calc_alpha <- function(df_items) {
+  complete_items <- na.omit(df_items)
+  k <- ncol(complete_items)
+  item_vars <- apply(complete_items, 2, var)
+  total_var <- var(rowSums(complete_items))
+  (k / (k - 1)) * (1 - sum(item_vars) / total_var)
+}
+
+alphas <- tibble(
+  Scale = c("STARS", "R-MARS-S", "STARS-M", "R-MARS"),
+  Alpha = round(c(
+    calc_alpha(stars_items),
+    calc_alpha(rmars_s_items),
+    calc_alpha(stars_m_items),
+    calc_alpha(rmars_items)
+  ), 2)
 )
 
-```
-
-
-As shown in the table above, every recorded response across all four scales lay as expected between 1 and 5. Majority of the results are complete, with only 14 to 17 participants skipping an entire scale. However, a clear split appeared in partial missingness: while STARS and STARS-M had only 7 and 6 partially missing respondents respectively, RMARS-S had 83 and RMARS had 82. To see whether those participants were skipping just one or two questions or leaving large chunks blank, we plotted the number of missing items among partially missing respondents only.
-
-
-
-```{r anxiety-partial-plot, echo=FALSE, fig.height=3.5, fig.width=6.5}
-
-partial_data <- tibble(
-  `STARS`   = stars_na,
-  `RMARS-S` = rmars_s_na,
-  `STARS-M` = stars_m_na,
-  `RMARS`   = rmars_na
-) %>%
-  pivot_longer(everything(), names_to = "Scale", values_to = "Missing_Items") %>%
-  filter(
-    Missing_Items > 0,
-    !(Scale == "STARS"   & Missing_Items == 23),
-    !(Scale == "RMARS-S" & Missing_Items == 23),
-    !(Scale == "STARS-M" & Missing_Items == 20),
-    !(Scale == "RMARS"   & Missing_Items == 24)
-  )
-
-ggplot(partial_data, aes(x = factor(Missing_Items))) +
-  geom_bar(fill = "steelblue") +
-  facet_wrap(~ Scale, scales = "free_x") +
-  labs(
-    title = "Items Skipped by Partially Missing Participants",
-    x = "Number of Missing Items",
-    y = "Number of Participants"
-  ) +
-  theme_minimal()
-
-```
-
-
-The plot revealed two very different patterns. On STARS and STARS-M, every single partially missing participant hadn't answered only 1 question, and checking by question number and institution confirmed that these were spread acorss question number and across multiple universities rather than concentrated in one place. In contrast, RMARS-S and RMARS both showed a large spike at exactly 4 missing items.
-
-
-```{r anxiety-spike-check, include=FALSE}
-# Find which universities have participants missing exactly 4 items on RMARS-S and RMARS
-rmarss_4_unis <- smarvus_clean %>%
-  mutate(rmars_s_na = rmars_s_na) %>%
-  filter(rmars_s_na == 4) %>%
-  count(university, sort = TRUE)
-
-rmars_4_unis <- smarvus_clean %>%
-  mutate(rmars_na = rmars_na) %>%
-  filter(rmars_na == 4) %>%
-  count(university, sort = TRUE)
-
-spike_uni     <- rmarss_4_unis %>% slice(1) %>% pull(university)
-n_spike_uni   <- sum(smarvus_clean$university == spike_uni, na.rm = TRUE)
-spike_rmarss  <- rmarss_4_unis %>% slice(1) %>% pull(n)
-spike_rmars   <- rmars_4_unis %>% slice(1) %>% pull(n)
-n_clean       <- nrow(smarvus_clean)
-
-# which specific questions have the most missing values on each scale
-top_missing_rmarss <- colSums(is.na(rmars_s_items)) %>% sort(decreasing = TRUE) %>% head(6)
-top_missing_rmars  <- colSums(is.na(rmars_items)) %>% sort(decreasing = TRUE) %>% head(6)
-
-# 3. Find the 4 questions with the most missing values on each scale
-top4_rmarss <- colSums(is.na(rmars_s_items)) %>% sort(decreasing = TRUE) %>% head(4) %>% names()
-top4_rmars  <- colSums(is.na(rmars_items))   %>% sort(decreasing = TRUE) %>% head(4) %>% names()
-
-# Confirm whether any student at that university answered those 4 questions
-spike_uni_data <- smarvus_clean %>%
-  filter(university == spike_uni)
-
-rmarss_top4_answered <- sum(!is.na(spike_uni_data %>% select(all_of(top4_rmarss))))
-rmars_top4_answered  <- sum(!is.na(spike_uni_data %>% select(all_of(top4_rmars))))
-```
-
-
-Further investigation by institution showed that this spike came from Erasmus University Rotterdam ($n = 77$), where 75 students were missing four items on RMARS-S and 75 were missing four items on RMARS. Checking missingness by question confirmed that not a single participant from Erasmus University Rotterdam had recorded responses for the final four items of either scale. This indicates that these questions were omitted from the Erasmus University Rotterdam version of the survey.
-
-Because the four scales differ in length (20, 23, and 24), we scored each scale using the mean item score rather than a raw sum score. Taking the mean places all four anxiety measures on the same 1–5 scale so they can be compared directly, and prevents students with a small number of omitted items from receiving artificially low scores.
-
-To handle partial missingness, we applied an 80% completion threshold (requiring at least 19 of 23 items on STARS and RMARS-S, 16 of 20 on STARS-M, and 20 of 24 on RMARS) and retained participants who met this threshold on all four scales so that the primary and secondary analyses use the same sample. This rule retains the Erasmus University Rotterdam cohort (who completed 82.6% of RMARS-S and 83.3% of RMARS) as well as the handful of students who skipped one or two items, while still excluding anyone who missed an entire scale or large blocks of questions. As a stricter alternative, requiring 100% item completion avoids making any assumptions about omitted questions but excludes participants for items they were never administered. We therefore also constructed a complete-case scored dataset to test whether this scoring choice affects our results in the sensitivity analyses.
-
-Below, we calculate the anxiety scores and descriptive statistics. 
-
-
-```{r score-option-1, include=FALSE}
-# Compute mean scores using the 80% completion threshold
+# Compute mean scores (1-5) using the 80% completion threshold
 smarvus_scores_80_all <- smarvus_clean %>%
   mutate(
-    stars_n   = rowSums(!is.na(select(., Q7.1_1:Q7.1_23))),
-    rmars_s_n = rowSums(!is.na(select(., Q7.2_1:Q7.2_23))),
-    stars_m_n = rowSums(!is.na(select(., Q8.1_1:Q8.1_20))),
-    rmars_n   = rowSums(!is.na(select(., Q8.2_1:Q8.2_24))),
+    stars_n   = rowSums(!is.na(select(., all_of(stars_cols)))),
+    rmars_s_n = rowSums(!is.na(select(., all_of(rmars_s_cols)))),
+    stars_m_n = rowSums(!is.na(select(., all_of(stars_m_cols)))),
+    rmars_n   = rowSums(!is.na(select(., all_of(rmars_cols)))),
 
-    stars_mean   = if_else(stars_n   >= 0.8 * 23, rowMeans(select(., Q7.1_1:Q7.1_23), na.rm = TRUE), NA_real_),
-    rmars_s_mean = if_else(rmars_s_n >= 0.8 * 23, rowMeans(select(., Q7.2_1:Q7.2_23), na.rm = TRUE), NA_real_),
-    stars_m_mean = if_else(stars_m_n >= 0.8 * 20, rowMeans(select(., Q8.1_1:Q8.1_20), na.rm = TRUE), NA_real_),
-    rmars_mean   = if_else(rmars_n   >= 0.8 * 24, rowMeans(select(., Q8.2_1:Q8.2_24), na.rm = TRUE), NA_real_)
+    stars_mean   = if_else(stars_n   >= 0.8 * 23, rowMeans(select(., all_of(stars_cols)),   na.rm = TRUE), NA_real_),
+    rmars_s_mean = if_else(rmars_s_n >= 0.8 * 20, rowMeans(select(., all_of(rmars_s_cols)), na.rm = TRUE), NA_real_),
+    stars_m_mean = if_else(stars_m_n >= 0.8 * 23, rowMeans(select(., all_of(stars_m_cols)), na.rm = TRUE), NA_real_),
+    rmars_mean   = if_else(rmars_n   >= 0.8 * 20, rowMeans(select(., all_of(rmars_cols)),   na.rm = TRUE), NA_real_)
   )
 
+# Descriptive statistics and Cronbach's alpha (evaluated on N = 1534)
 desc_option_1 <- smarvus_scores_80_all %>%
   select(stars_mean, rmars_s_mean, stars_m_mean, rmars_mean) %>%
   pivot_longer(everything(), names_to = "Scale", values_to = "Score") %>%
@@ -570,9 +539,9 @@ desc_option_1 <- smarvus_scores_80_all %>%
     Scale = recode(
       Scale,
       stars_mean   = "STARS",
-      rmars_s_mean = "RMARS-S",
+      rmars_s_mean = "R-MARS-S",
       stars_m_mean = "STARS-M",
-      rmars_mean   = "RMARS"
+      rmars_mean   = "R-MARS"
     )
   ) %>%
   group_by(Scale) %>%
@@ -582,20 +551,158 @@ desc_option_1 <- smarvus_scores_80_all %>%
     Missing_Pct = round(mean(is.na(Score)) * 100, 1),
     Mean        = round(mean(Score, na.rm = TRUE), 2),
     SD          = round(sd(Score, na.rm = TRUE), 2),
-    Min         = round(min(Score, na.rm = TRUE), 2),
-    Max         = round(max(Score, na.rm = TRUE), 2),
     .groups = "drop"
-  )
+  ) %>%
+  left_join(alphas, by = "Scale")
 
-
+# Restrict to participants meeting the 80% rule across all four scales
 smarvus_scored_80 <- smarvus_scores_80_all %>%
   filter(!is.na(stars_mean), !is.na(rmars_s_mean), !is.na(stars_m_mean), !is.na(rmars_mean))
 
 n_scored_80   <- nrow(smarvus_scored_80)
 n_excluded_80 <- n_clean - n_scored_80
 
+# Construct 100% complete-case dataset for sensitivity analysis
+smarvus_scored_complete <- smarvus_clean %>%
+  mutate(
+    stars_n   = rowSums(!is.na(select(., all_of(stars_cols)))),
+    rmars_s_n = rowSums(!is.na(select(., all_of(rmars_s_cols)))),
+    stars_m_n = rowSums(!is.na(select(., all_of(stars_m_cols)))),
+    rmars_n   = rowSums(!is.na(select(., all_of(rmars_cols)))),
+
+    stars_mean   = if_else(stars_n   == 23, rowMeans(select(., all_of(stars_cols))),   NA_real_),
+    rmars_s_mean = if_else(rmars_s_n == 20, rowMeans(select(., all_of(rmars_s_cols))), NA_real_),
+    stars_m_mean = if_else(stars_m_n == 23, rowMeans(select(., all_of(stars_m_cols))), NA_real_),
+    rmars_mean   = if_else(rmars_n   == 20, rowMeans(select(., all_of(rmars_cols))),   NA_real_)
+  ) %>%
+  filter(!is.na(stars_mean), !is.na(rmars_s_mean), !is.na(stars_m_mean), !is.na(rmars_mean))
+
+n_scored_complete   <- nrow(smarvus_scored_complete)
+n_excluded_complete <- n_clean - n_scored_complete
 
 ```
+
+
+Applying the 80% completion threshold across all four scales excludes 32 participants, leaving 1502 participants for analysis (compared with 1479 under strict 100% completion). To verify that the items within each questionnaire could be reasonably combined into a single average score, we also calculated Cronbach's $\alpha$, which measures internal consistency (how closely related the items are as a group, on a 0–1 scale where values above 0.70 indicate acceptable reliability). As shown in table 3, all four scales have means near the midpoint of 3 and Cronbach's $\alpha = 0.94$, demonstrating very high internal consistency and supporting the use of mean scale scores.
+
+```{r desc-table-anxiety, echo=FALSE}
+knitr::kable(
+  desc_option_1,
+  col.names = c("Scale", "Valid (N)", "Missing (N)", "Missing (%)", "Mean", "SD", "Cronbach's $\\alpha$"),
+  escape = FALSE,
+  caption = "Table 3: Descriptive statistics for the four anxiety scales under the 80% completion threshold (evaluated on N = 1,534)."
+)
+
+```
+
+#### Score Distributions and Subscale Patterns
+
+To check the shape of the four anxiety measures, and look for any skewness, outliers, or clustering at the extremes of the 1–5 scale, we plotted histograms of the scored variables.
+
+```{r anxiety-distributions-plot, echo=FALSE, fig.height=3.8, fig.width=6.5, fig.cap="Figure 1: Distribution of mean anxiety scores across the four scales (N = 1516)."}
+smarvus_scored_80 %>%
+  select(stars_mean, rmars_s_mean, stars_m_mean, rmars_mean) %>%
+  pivot_longer(everything(), names_to = "Scale", values_to = "Score") %>%
+  mutate(
+    Scale = recode(
+      Scale,
+      stars_mean   = "STARS (Statistics)",
+      rmars_s_mean = "R-MARS-S (Statistics)",
+      stars_m_mean = "STARS-M (Mathematics)",
+      rmars_mean   = "R-MARS (Mathematics)"
+    )
+  ) %>%
+  ggplot(aes(x = Score)) +
+  geom_histogram(binwidth = 0.25, fill = "steelblue", colour = "white") +
+  facet_wrap(~ Scale) +
+  labs(
+    x = "Mean Score (1-5)",
+    y = "Number of Participants"
+  ) +
+  theme_minimal()
+```
+
+All four anxiety scales show roughly symmetric, bell-shaped distributions centered near the midpoint of 3, with R-MARS-S centered slightly higher than the other three measures. Scores are well spread across the 1–5 range with no obvious skewness, outliers, or clustering at at 1 or 5, indicating that all four mean scores are suitable for linear modelling.
+
+
+We selected STARS as our primary statistics anxiety measure because it is the most widely established questionnaire specifically designed for statistics courses and captures classroom facets—such as interpretation and help-seeking anxiety—not covered by R-MARS-S. To examine what drives overall STARS scores in our sample, Figure 2 shows the mean item score for each of the 23 questions grouped by subscale.
+
+We chose STARS as our main statistics anxiety measure because it is the most widely used questionnaire designed specifically for statistics courses and covers classroom scenarios such as interpreting tables and asking for help that R-MARS-S leaves out. Figure 2 shows the average score for each of the 23 questions grouped by subscale so that we can see if there is particular types fo anxiety that drives the STARS score. 
+
+
+```{r stars-subscale-plot, echo=FALSE, fig.height=5.2, fig.width=7, fig.cap="Figure 2: Mean anxiety score for each STARS item grouped by subscale."}
+# Assign the 23 STARS items to their 3 subscales and add short labels
+stars_labels <- c(
+  "Studying for a statistics exam",
+  "Interpreting the meaning of a journal table",
+  "Going to ask a lecturer for individual help",
+  "Doing homework for a statistics course",
+  "Making an objective decision from data",
+  "Reading an advertisement with complex figures",
+  "Reading a journal article with statistical analyses",
+  "Taking a statistics examination",
+  "Reading a car advert with numerical figures",
+  "Walking into the room to take a stats test",
+  "Interpreting numbers in a statistical table",
+  "Arranging to have data entered into a computer",
+  "Finding out a final exam is 50% of grade",
+  "Determining whether to reject a null hypothesis",
+  "Waking up on the morning of a stats exam",
+  "Asking a fellow student for help with output",
+  "Trying to understand the odds in a lottery",
+  "Watching someone search through statistical tables",
+  "Asking a lecturer for help understanding computer output",
+  "Trying to decide which statistical test to use",
+  "Enrolling in a statistics course",
+  "Going over a final exam after it is graded",
+  "Asking someone in the computer lab for help"
+)
+
+stars_item_means <- tibble(
+  Item_num = 1:23,
+  Label    = stars_labels,
+  Mean     = colMeans(smarvus_scored_80[stars_cols], na.rm = TRUE),
+  Subscale = case_when(
+    Item_num %in% c(1, 4, 8, 10, 13, 15, 21, 22) ~ "Test & Class Anxiety",
+    Item_num %in% c(3, 16, 19, 23)               ~ "Asking for Help",
+    TRUE                                         ~ "Interpretation Anxiety"
+  )
+)
+
+ggplot(stars_item_means, aes(x = reorder(Label, Mean), y = Mean, fill = Subscale)) +
+  geom_col(width = 0.72) +
+  coord_flip() +
+  scale_y_continuous(limits = c(0, 5), breaks = 1:5) +
+  scale_fill_manual(values = c(
+    "Test & Class Anxiety"   = "#2B5C8F", 
+    "Asking for Help"        = "#D97724",  
+    "Interpretation Anxiety" = "#3B8EA5"   
+  )) +
+  facet_grid(Subscale ~ ., scales = "free_y", space = "free_y") +
+  labs(
+    x = NULL,
+    y = "Mean Anxiety Score (1–5)"
+  ) +
+  theme_minimal(base_size = 10) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    strip.text.y = element_text(angle = 0, face = "bold", hjust = 0)
+  )
+
+```
+
+Test and class anxiety items produce the highest anxiety ratings, particularly taking or preparing for a statistics exam (means around 3.8–4.0), whereas fear of asking for help sits near the midpoint and everyday numerical interpretation tasks score lowest.
+
+After applying the 80% anxiety-scale completion criteria across all four measures, the final analysis sample contained 1502 participants (11.9 % of the original dataset). Survey representation differed substantially from the raw dataset, for example, Sussex contributed 21.9% of the final sample compared with 3.3% originally.  Because some universities make up a much larger share of the final sample than others, our results may not reflect all student groups equally, and simply controlling for baseline grade differences between surveys cannot fully fix this imbalance.
+
+#### Scoring Limitations
+
+There are two main limitations when interpreting these anxiety scores. Under the 80% completion threshold, a small number of participants who skipped one to three questions had their score averaged over the remaining items rather than the full 20 or 23 questions. Averaging over answered questions assumes that the omitted questions would have had the same average anxiety rating as the rest of the scale. If those four answers tended to reflect higher or lower anxiety, scores for that cohort could be slightly shifted. Using fewer questions can also slightly reduce measurement precision. As shown in the sensitivity analyses below, however, repeating the primary regression on the complete-case sample produces an almost identical estimate.
+
+
+The other limitation is that averaging all items on a questionnaire into a single overall score treats each type of anxiety as one uniform trait. Both STARS and RMARS cover distinct fears such as test anxiety, interpreting figures and fear of asking for help, and combining them into one mean could hide differences in how each aspect relates to attainment.
+
 
 ```{r EMMA C selection bias check, include=FALSE}
 # Compare university representation in the original dataset and final analysis sample.
@@ -697,75 +804,6 @@ rapid_responses <- straightlining %>%
 print(rapid_responses, n = Inf)
 ```
 
-
-```{r score-complete-sensitivity, include=FALSE}
-# Construct strict 100% complete-case dataset for sensitivity analysis
-smarvus_scored_complete <- smarvus_clean %>%
-  mutate(
-    stars_n   = rowSums(!is.na(select(., Q7.1_1:Q7.1_23))),
-    rmars_s_n = rowSums(!is.na(select(., Q7.2_1:Q7.2_23))),
-    stars_m_n = rowSums(!is.na(select(., Q8.1_1:Q8.1_20))),
-    rmars_n   = rowSums(!is.na(select(., Q8.2_1:Q8.2_24))),
-
-    stars_mean   = if_else(stars_n   == 23, rowMeans(select(., Q7.1_1:Q7.1_23)), NA_real_),
-    rmars_s_mean = if_else(rmars_s_n == 23, rowMeans(select(., Q7.2_1:Q7.2_23)), NA_real_),
-    stars_m_mean = if_else(stars_m_n == 20, rowMeans(select(., Q8.1_1:Q8.1_20)), NA_real_),
-    rmars_mean   = if_else(rmars_n   == 24, rowMeans(select(., Q8.2_1:Q8.2_24)), NA_real_)
-  ) %>%
-  filter(!is.na(stars_mean), !is.na(rmars_s_mean), !is.na(stars_m_mean), !is.na(rmars_mean))
-
-n_scored_complete   <- nrow(smarvus_scored_complete)
-n_excluded_complete <- n_clean - n_scored_complete
-```
-
-Applying the 80% threshold across all four scales excludes 33 participants, leaving 1509 participants for the primary analysis (compared with 1412 under complete-case scoring, which excludes 130 participants). The descriptive statistics for each scale under the 80% rule are summarised below.
-
-
-```{r desc-table-option-a, echo=FALSE}
-knitr::kable(
-  desc_option_1,
-  col.names = c("Scale", "Valid (N)", "Missing (N)", "Missing (%)", "Mean", "SD", "Min", "Max"),
-  caption = "Descriptive statistics for the four anxiety scales under the 80% completion threshold (evaluated on N = 1,542)."
-)
-```
-
-
-To check the shape of the four anxiety measures—and look for any skewness, outliers, or clustering at the extremes of the 1–5 scale, we plotted histograms of the scored variables.
-
-
-```{r anxiety-distributions-plot, echo=FALSE, fig.height=4, fig.width=6.5}
-
-# (Uses smarvus_scored_80; swap to smarvus_scored_complete if Option 2 is chosen)
-smarvus_scored_80 %>%
-  select(stars_mean, rmars_s_mean, stars_m_mean, rmars_mean) %>%
-  pivot_longer(everything(), names_to = "Scale", values_to = "Score") %>%
-  mutate(
-    Scale = recode(
-      Scale,
-      stars_mean   = "STARS (Statistics)",
-      rmars_s_mean = "RMARS-S (Statistics)",
-      stars_m_mean = "STARS-M (Mathematics)",
-      rmars_mean   = "RMARS (Mathematics)"
-    )
-  ) %>%
-  ggplot(aes(x = Score)) +
-  geom_histogram(binwidth = 0.25, fill = "steelblue", colour = "white") +
-  facet_wrap(~ Scale) +
-  labs(
-    title = "Distribution of Mean Anxiety Scores Across the Four Scales",
-    x = "Mean Score (1-5)",
-    y = "Number of Participants"
-  ) +
-  theme_minimal()
-```
-
-All four anxiety scales show roughly symmetric, bell-shaped distributions centered near the midpoint of 3, with RMARS-S centered slightly higher than the other three measures. Scores are well spread across the 1–5 range with no obvious skewness, outliers, or clustering at the floor or ceiling of the scale. This indicates that all four composite scores are well-behaved and suitable for analysis.
-
-#### Scoring Limitations
-
-There are two main limitations when interpreting these anxiety scores. Under the 80% completion threshold, scores for Erasmus University Rotterdam on RMARS-S and RMARS are averaged over 19 and 20 questions rather than 23 and 24. Averaging over answered questions assumes that the omitted questions would have had the same average anxiety rating as the rest of the scale. If those four answers tended to reflect higher or lower anxiety, scores for that cohort could be slightly shifted. Using fewer questions can also slightly reduce measurement precision. As shown in the sensitivity analyses below, however, repeating the primary regression on the complete-case sample produces an almost identical estimate.
-
-The other limitation is that averaging all items on a questionnaire into a single overall score treats each type of anxiety as one uniform trait. Both STARS and RMARS cover distinct fears such as test anxiety and fear of asking for help, and combining them into one mean could hide differences in how each aspect relates to attainment.
 
 
 ### Statistical analysis and effect size
