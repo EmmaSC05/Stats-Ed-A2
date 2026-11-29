@@ -3,10 +3,14 @@ title: "Statistics Anxiety and Academic Attainment"
 author: "Emma Crawford, Alice Miller, Leah Cookson, Alexandra Anderson"
 date: "2026-11-19"
 output:
-  html_document:
-    df_print: paged
   pdf_document:
     latex_engine: xelatex
+    highlight: null
+  html_document:
+    df_print: paged
+header-includes:
+  - \usepackage{fvextra}
+  - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,fontsize=\small}
 ---
 
 ```{r setup, include=FALSE}
@@ -35,7 +39,7 @@ Statistics anxiety may present a barrier to students' academic attainment, altho
 
 ## Effect Size Summary
 
-\(d = -0.337,\ 95\%\ \mathrm{CI}\ [-0.440,-0.235]\), based on \(N = 1509\).
+Approximate Cohen's \(d=-0.343,\ 95\%\ \mathrm{CI}\ [-0.520,-0.147]\), based on \(N=1502\) participants across 19 surveys (cluster bootstrap confidence interval).
 
 ## Summary of the Analysis Approach
 
@@ -375,7 +379,7 @@ exclusion_flow <- tibble(
 knitr::kable(exclusion_flow, caption = "Table 1: Participant exclusions at each stage of data preparation")
 ```
 
-Additional checks identified 21 participants (1.4%) with constant responses on at least one anxiety scale and five (0.3%) who completed the survey in under 10 minutes. None of the five rapid respondents showed straight-lining or failed any recorded attention checks. We retained these participants because neither pattern alone provided sufficient evidence of inattention.
+Additional response-quality checks were conducted on the final analysis sample ($N=1502$), using the same questionnaire items as the anxiety scoring procedure. These identified 11 participants (0.7%) with constant responses on at least one anxiety scale and five (0.3%) who completed the survey in under 10 minutes. None of the five rapid respondents showed straight-lining or failed any recorded attention checks. We retained these participants because neither pattern alone provided sufficient evidence of inattention.
 
 
 ```{r validation-export, include=FALSE}
@@ -497,7 +501,7 @@ Because the four scales contain different numbers of items (20 or 23), we scored
 To handle the remaining partial missingness, we applied an 80% completion threshold—requiring at least 19 of 23 items on STARS and STARS-M, and at least 16 of 20 items on R-MARS and R-MARS-S. This retains participants who skipped only one to three questions while still excluding those who left an entire scale or large blocks of items blank. We also restricted the final dataset to participants who met this threshold on all four scales so that the statistics and mathematics anxiety comparisons use the same sample. As a stricter alternative, we constructed a dataset with all NAs across these surveys removed, to test whether partial completion scoring affects our findings in the sensitivity analyses below.
 
 
-```{r score-anxiety-scales, include=FALSE, include=FALSE}
+```{r score-anxiety-scales, include=FALSE}
 # Helper function to compute Cronbach's alpha
 calc_alpha <- function(df_items) {
   complete_items <- na.omit(df_items)
@@ -681,7 +685,7 @@ ggplot(stars_item_means, aes(x = reorder(Label, Mean), y = Mean, fill = Subscale
   facet_grid(Subscale ~ ., scales = "free_y", space = "free_y") +
   labs(
     x = NULL,
-    y = "Mean Anxiety Score (1–5)"
+    y = "Mean Anxiety Score (1-5)"
   ) +
   theme_minimal(base_size = 10) +
   theme(
@@ -736,25 +740,27 @@ print(university_comparison, n = Inf)
 straightlining <- smarvus_scored_80 %>%
   mutate(
     constant_stars = apply(
-      select(., Q7.1_1:Q7.1_23), 1,
+      select(., all_of(stars_cols)), 1,
       function(x) length(unique(na.omit(x))) == 1
     ),
     constant_rmars_s = apply(
-      select(., Q7.2_1:Q7.2_23), 1,
+      select(., all_of(rmars_s_cols)), 1,
       function(x) length(unique(na.omit(x))) == 1
     ),
     constant_stars_m = apply(
-      select(., Q8.1_1:Q8.1_20), 1,
+      select(., all_of(stars_m_cols)), 1,
       function(x) length(unique(na.omit(x))) == 1
     ),
     constant_rmars = apply(
-      select(., Q8.2_1:Q8.2_24), 1,
+      select(., all_of(rmars_cols)), 1,
       function(x) length(unique(na.omit(x))) == 1
     )
   ) %>%
   mutate(
-    n_constant_scales = constant_stars + constant_rmars_s +
-      constant_stars_m + constant_rmars
+    n_constant_scales = constant_stars +
+      constant_rmars_s +
+      constant_stars_m +
+      constant_rmars
   )
 
 # Summarise straight-lining
@@ -808,13 +814,55 @@ print(rapid_responses, n = Inf)
 
 ### Statistical analysis and effect size
 
-### Analytical approach
+#### Analytical approach
 
-We examined the relationship between statistics anxiety and academic attainment using Pearson's correlation and linear regression. Statistics anxiety was measured using the mean STARS score (1–5), while attainment was measured using grades converted to a common 0–100 scale. The analysis included 1,509 participants across 20 surveys who met the 80% completion threshold for all four anxiety measures, ensuring a consistent sample for subsequent comparisons with mathematics anxiety.
+We investigated the relationship between statistics anxiety and academic attainment using correlation and linear regression. Statistics anxiety was measured using the mean STARS score (1–5), with higher scores indicating greater anxiety, while attainment was measured using grades converted to a common 0–100 scale. Our final sample comprised 1,502 participants across 19 surveys, representing 17 universities in 10 countries.
 
-Pearson's correlation quantified the unadjusted association, which we converted to an approximate Cohen's $d$ using $d=2r/\sqrt{1-r^2}$. Its 95% confidence interval was obtained by applying the same transformation to the correlation confidence interval endpoints. This effect size describes the unadjusted relationship.
+**Correlation and effect size**
 
-We then fitted linear regression models with and without survey fixed effects to account for differences in baseline attainment between surveys. CR2 cluster-robust standard errors accounted for potential within-survey dependence. The regression coefficient represents the estimated change in attainment associated with a one-point increase in STARS, while partial $R^2$ measures its additional explanatory contribution beyond survey differences. Model diagnostics and sensitivity analyses assessed the robustness of our findings.
+Pearson's correlation ($r$) measures the direction and strength of the linear relationship between two variables. Cohen's $d$ is a standardised effect-size measure that conventionally expresses the difference between two group means in units of their pooled standard deviation. Standardising an effect makes its magnitude easier to interpret and compare across studies using different measurement scales.
+
+As statistics anxiety and attainment are both continuous variables, we converted Pearson's correlation to an approximate Cohen's $d$ using the following formula (Borenstein et al., 2009):
+
+$$
+d=\frac{2r}{\sqrt{1-r^2}}.
+$$
+
+This allows us to report the required effect-size measure without arbitrarily dividing participants into high- and low-anxiety groups. However, the conversion is derived from a two-group framework with equal group sizes. Our estimate should therefore be interpreted as a standardised measure of association rather than a directly observed difference between two group means. A negative value indicates that higher anxiety is associated with lower attainment, while its absolute magnitude reflects the strength of this association.
+
+Students within the same survey may share similar educational experiences and assessment practices, meaning their observations may not be independent. Conventional confidence intervals do not account for this potential dependence. We therefore used a cluster bootstrap, resampling entire surveys with replacement rather than individual students (Field & Welsh, 2007). We recalculated Cohen's $d$ for each of 10,000 bootstrap samples and used the 2.5th and 97.5th percentiles of these estimates to construct a 95% confidence interval (Davison & Hinkley, 1997). This preserves potential dependence within surveys, although it assumes independence between surveys.
+
+**Survey-adjusted regression**
+
+Although our headline Cohen's $d$ summarises the overall strength of the association between statistics anxiety and attainment, it does not account for differences between surveys. Linear regression allows us to investigate whether this association persists after accounting for survey differences, while also expressing its magnitude in directly interpretable attainment points. The regression analysis therefore helps us assess whether our headline finding remains supported after considering the structure of the data.
+
+Converting grades to a common scale does not necessarily make them directly comparable, as surveys may differ in grading standards, assessment difficulty and student populations. We therefore fitted a regression model allowing each survey to have its own intercept (Gelman & Hill, 2007):
+
+$$
+Y_{ij}=\alpha_j+\beta X_{ij}+\varepsilon_{ij},
+$$
+
+where $Y_{ij}$ is the attainment of participant $i$ in survey $j$, $X_{ij}$ is their mean STARS score, $\alpha_j$ is the survey-specific intercept and $\varepsilon_{ij}$ is the error term.
+
+Giving each survey its own intercept allows baseline attainment to differ between surveys. The coefficient $\beta$ therefore estimates the difference in attainment associated with a one-point higher STARS score within the same survey. This assumes a common slope across surveys, an assumption we investigate later.
+
+**Statistical inference**
+
+Conventional regression standard errors assume that errors are independent and have constant variance. These assumptions may be inappropriate for our data, so we compared three methods:
+
+- Conventional standard errors, which assume independent errors with constant variance.
+- HC3 robust standard errors, which allow error variance to differ between observations and adjust for leverage, but still assume independent errors (MacKinnon & White, 1985).
+- CR2 cluster-robust standard errors, which additionally account for potential dependence between observations within the same survey (Pustejovsky & Tipton, 2018).
+
+We selected CR2 for our primary regression inference because it accounts for both heteroscedasticity and within-survey dependence. Our dataset contains 1,502 participants but only 19 survey clusters, making conventional cluster-robust inference potentially unreliable. CR2 incorporates a small-sample correction intended to improve the accuracy of standard error estimates in this setting (Pustejovsky & Tipton, 2018). Although CR2 allows errors to be correlated within surveys, it assumes independence between surveys, an assumption we investigate through university-level clustering in the sensitivity analyses.
+
+We also used the Satterthwaite approximation, which adjusts the degrees of freedom used to calculate confidence intervals and p-values to reflect uncertainty in the estimated standard errors (Pustejovsky & Tipton, 2018). Although our sample contains 1,502 students, it contains only 19 surveys. The adjusted degrees of freedom can be smaller than the number of surveys minus one, particularly when survey sizes and their contributions to the coefficient estimate differ. Using fewer degrees of freedom generally produces wider confidence intervals and more cautious statistical inference.
+
+**Explanatory power**
+
+We compared the $R^2$ of a model containing only survey membership with that of a model additionally containing STARS. The difference in $R^2$ measures how much additional attainment variation is explained by including statistics anxiety. We also calculated partial $R^2$, which measures the proportion of previously unexplained variation accounted for by adding STARS after controlling for survey differences.
+
+Finally, regression diagnostics and sensitivity analyses were used to assess model adequacy and investigate whether our conclusions depended on particular analytical decisions.
 
 ```{r stats-primary-analysis, include=FALSE}
 library(clubSandwich)
@@ -824,14 +872,36 @@ library(lmtest)
 # Common analysis sample
 analysis_data <- smarvus_scored_80
 
-# Check sample characteristics
+# Validate the analysis sample
 analysis_summary <- analysis_data %>%
   summarise(
     N = n(),
+    Surveys = n_distinct(survey_id),
+    Universities = n_distinct(university),
+    Countries = n_distinct(country),
     Missing_grades = sum(is.na(grade_scaled)),
     Missing_STARS = sum(is.na(stars_mean)),
-    Surveys = n_distinct(survey_id)
+    Missing_survey = sum(is.na(survey_id)),
+    Duplicate_IDs = sum(duplicated(unique_id)),
+    Mean_grade = mean(grade_scaled),
+    SD_grade = sd(grade_scaled),
+    Mean_STARS = mean(stars_mean),
+    SD_STARS = sd(stars_mean)
   )
+
+print(analysis_summary, width = Inf)
+
+# Confirm validity of the analysis dataset
+stopifnot(
+  nrow(analysis_data) == 1502,
+  !anyNA(analysis_data$unique_id),
+  !anyDuplicated(analysis_data$unique_id),
+  !anyNA(analysis_data$survey_id),
+  !anyNA(analysis_data$grade_scaled),
+  !anyNA(analysis_data$stars_mean),
+  all(between(analysis_data$grade_scaled, 0, 100)),
+  all(between(analysis_data$stars_mean, 1, 5))
+)
 
 # Pearson correlation
 stars_cor <- cor.test(
@@ -840,7 +910,9 @@ stars_cor <- cor.test(
   method = "pearson"
 )
 
-# Exploratory unadjusted regression
+print(stars_cor)
+
+# Unadjusted regression
 model_unadjusted <- lm(
   grade_scaled ~ stars_mean,
   data = analysis_data
@@ -858,7 +930,14 @@ model_institution <- lm(
   data = analysis_data
 )
 
-# Compare the two regression estimates
+# Confirm models use an identical sample
+stopifnot(
+  nobs(model_unadjusted) == nrow(analysis_data),
+  nobs(model_adjusted) == nrow(analysis_data),
+  nobs(model_institution) == nrow(analysis_data)
+)
+
+# Compare regression estimates
 regression_comparison <- tibble(
   Model = c("Unadjusted", "Survey-adjusted"),
   N = c(
@@ -875,46 +954,148 @@ regression_comparison <- tibble(
   )
 )
 
-# Additional explanatory contribution of STARS
-model_comparison <- anova(
-  model_institution,
-  model_adjusted
-)
+print(regression_comparison)
 
-# Partial R-squared
+# Explained variance
 r2_reduced <- summary(model_institution)$r.squared
 r2_full <- summary(model_adjusted)$r.squared
 
-partial_r2 <- (r2_full - r2_reduced) /
-  (1 - r2_reduced)
+# Additional explained variance
+delta_r2 <- r2_full - r2_reduced
+
+# Partial R-squared
+partial_r2 <- delta_r2 / (1 - r2_reduced)
+
+variance_summary <- tibble(
+  Survey_only_R2 = r2_reduced,
+  Survey_and_STARS_R2 = r2_full,
+  Additional_R2 = delta_r2,
+  Partial_R2 = partial_r2
+)
+
+print(variance_summary)
 ```
 
 ```{r cohens-d-effect-size, include=FALSE}
-# Convert Pearson's correlation to Cohen's d
-d_estimate <- effectsize::r_to_d(
-  r = stars_cor$estimate
+# Extract Pearson correlation and conventional confidence interval
+r_estimate <- unname(stars_cor$estimate)
+r_ci <- stars_cor$conf.int[1:2]
+
+# Convert Pearson's r to approximate Cohen's d
+r_to_d <- function(r) {
+  2 * r / sqrt(1 - r^2)
+}
+
+d_estimate <- r_to_d(r_estimate)
+d_ci <- r_to_d(r_ci)
+
+# Cluster bootstrap confidence intervals
+set.seed(10108)
+B <- 10000
+
+# Store participant row indices separately for each survey
+survey_rows <- split(
+  seq_len(nrow(analysis_data)),
+  analysis_data$survey_id
 )
 
-# Convert the confidence interval endpoints
-d_ci <- effectsize::r_to_d(
-  r = stars_cor$conf.int[1:2]
+n_clusters <- length(survey_rows)
+
+# Resample entire surveys with replacement
+bootstrap_r <- replicate(B, {
+
+  sampled_clusters <- sample.int(
+    n_clusters,
+    size = n_clusters,
+    replace = TRUE
+  )
+
+  sampled_rows <- unlist(
+    survey_rows[sampled_clusters],
+    use.names = FALSE
+  )
+
+  cor(
+    analysis_data$stars_mean[sampled_rows],
+    analysis_data$grade_scaled[sampled_rows],
+    method = "pearson"
+  )
+})
+
+# Convert bootstrap correlations to Cohen's d
+bootstrap_d <- r_to_d(bootstrap_r)
+
+# Validate bootstrap estimates
+stopifnot(
+  length(bootstrap_r) == B,
+  all(is.finite(bootstrap_r)),
+  all(is.finite(bootstrap_d))
 )
 
-# Display the results
-cat(sprintf(
-  "d = %.3f, 95%% CI [%.3f, %.3f], based on N = %d",
-  as.numeric(d_estimate),
-  d_ci[1],
-  d_ci[2],
-  nrow(analysis_data)
-))
+# Percentile-based cluster bootstrap intervals
+r_cluster_ci <- quantile(
+  bootstrap_r,
+  probs = c(0.025, 0.975),
+  names = FALSE
+)
+
+d_cluster_ci <- quantile(
+  bootstrap_d,
+  probs = c(0.025, 0.975),
+  names = FALSE
+)
+
+# Compare conventional and cluster bootstrap intervals
+effect_size_summary <- tibble(
+  Method = c(
+    "Conventional",
+    "Cluster bootstrap"
+  ),
+  N = nrow(analysis_data),
+  Pearson_r = r_estimate,
+  r_lower_CI = c(r_ci[1], r_cluster_ci[1]),
+  r_upper_CI = c(r_ci[2], r_cluster_ci[2]),
+  Cohen_d = d_estimate,
+  d_lower_CI = c(d_ci[1], d_cluster_ci[1]),
+  d_upper_CI = c(d_ci[2], d_cluster_ci[2])
+)
+
+print(effect_size_summary, width = Inf)
+
+# Compare confidence interval widths
+ci_width_comparison <- tibble(
+  Method = c(
+    "Conventional",
+    "Cluster bootstrap"
+  ),
+  CI_width = c(
+    diff(d_ci),
+    diff(d_cluster_ci)
+  )
+)
+
+print(ci_width_comparison)
+
+# Additional descriptive results
+cat("Unadjusted R-squared:", r_estimate^2, "\n")
+cat("Conventional p-value:", stars_cor$p.value, "\n")
+cat("Bootstrap replications:", B, "\n")
+cat("Number of survey clusters:", n_clusters, "\n")
+
 ```
 
-### Association between statistics anxiety and attainment
+#### Association between statistics anxiety and attainment
 
-The unadjusted relationship between statistics anxiety and attainment was weakly negative (Pearson's $r=-0.166$, 95% CI [$-0.215$, $-0.117$], $p<0.001$). Converting this correlation to an approximate Cohen's $d$ gave $d=-0.337$, 95% CI [$-0.440$, $-0.235$], based on 1,509 participants. This suggests a relatively small negative association between statistics anxiety and attainment. The correlation corresponds to $r^2=0.028$, indicating that approximately 2.8% of attainment variation was explained by the unadjusted linear relationship.
+The unadjusted relationship between statistics anxiety and attainment was negative (Pearson's $r=-0.169$), corresponding to an approximate Cohen's $d=-0.343$ based on 1,502 participants. The conventional 95% confidence interval for $d$ was [$-0.446$, $-0.241$], compared with the cluster bootstrap interval of [$-0.520$, $-0.147$]. Accounting for survey clustering increased the confidence interval width by approximately 81%, suggesting that treating participants as independent may substantially overstate the precision of the estimated association.
 
-```{r stats-anxiety-attainment-plot, echo=FALSE, message=FALSE, fig.width=6.5, fig.height=3.8, fig.cap="Unadjusted relationship between mean STARS score and converted academic attainment. The shaded band represents the 95% confidence interval for the fitted mean relationship."}
+Nevertheless, both intervals exclude zero, providing consistent evidence of a negative association. The correlation corresponds to $r^2=0.0286$, indicating that approximately 2.86% of attainment variation is explained by the unadjusted linear relationship. This limited explanatory power suggests that the association is modest in magnitude.
+
+However, its educational importance should not be determined solely by generic effect-size benchmarks. Kraft (2020) emphasises the importance of interpreting effect sizes in their substantive educational context. Statistics anxiety may represent one of several factors associated with attainment, meaning that a modest individual association could still be educationally relevant. Our observational analysis, however, cannot establish whether reducing anxiety would improve attainment.
+
+The cluster bootstrap interval is preferred because it accommodates potential within-survey dependence (Field & Welsh, 2007). Nevertheless, uncertainty remains given the limited number of clusters and the assumption of independence between surveys.
+
+```{r stats-anxiety-attainment-plot, echo=FALSE, message=FALSE, fig.width=6.5, fig.height=3.8, fig.cap="Unadjusted relationship between mean STARS score and converted academic attainment. The red line represents the fitted ordinary least squares regression. Points are partially transparent and horizontally jittered to reduce overplotting."}
+
 ggplot(
   analysis_data,
   aes(x = stars_mean, y = grade_scaled)
@@ -932,9 +1113,8 @@ ggplot(
   geom_smooth(
     method = "lm",
     formula = y ~ x,
-    se = TRUE,
-    colour = "firebrick",
-    fill = "grey75"
+    se = FALSE,
+    colour = "firebrick"
   ) +
   labs(
     x = "Mean STARS score (1-5)",
@@ -946,6 +1126,10 @@ ggplot(
   )
 ```
 
+Figure 3 illustrates the negative unadjusted association between statistics anxiety and attainment. The substantial dispersion around the fitted regression line indicates considerable variation in attainment among participants with similar anxiety scores, consistent with the small proportion of explained variance. Horizontal bands of observations may reflect discrete grading systems and the midpoint conversion of letter grades. Several observations at or near zero attainment are also evident, motivating further sensitivity analysis. As the figure pools participants across surveys, the fitted relationship may reflect both within-survey associations and between-survey differences, motivating the subsequent survey-adjusted regression.
+
+
+#### Survey-adjusted regression results
 
 ```{r stats-robust-inference, include=FALSE}
 # Conventional inference
@@ -997,24 +1181,62 @@ se_comparison <- tibble(
     se
   )
 )
+
+# Display standard-error comparison
+print(se_comparison)
+
+# Summarise primary regression results
+robust_results <- tibble(
+  N = nobs(model_adjusted),
+  Surveys = n_distinct(analysis_data$survey_id),
+  Coefficient = beta,
+  Standard_error = se,
+  Degrees_of_freedom = df_satt,
+  Lower_CI = ci[1],
+  Upper_CI = ci[2],
+  P_value = p_cr2
+)
+
+print(robust_results, width = Inf)
+
+# Interpret the coefficient per standard deviation of STARS
+beta_per_sd <- beta * sd(analysis_data$stars_mean)
+
+# Percentage attenuation after survey adjustment
+coefficient_attenuation <- 100 * (
+  1 - abs(beta) /
+    abs(coef(model_unadjusted)["stars_mean"])
+)
+
+# Display contextual effect estimates
+cat("Coefficient per SD of STARS:", beta_per_sd, "\n")
+cat("Coefficient attenuation (%):",
+    coefficient_attenuation, "\n")
+
 ```
 
-An unadjusted regression estimated a 3.51-percentage-point decrease in attainment per one-point increase in mean STARS score ($\beta=-3.514$). After introducing survey fixed effects, this decreased in magnitude to $\beta=-3.152$, suggesting that differences between surveys influenced the estimated association.
+The unadjusted regression estimated a 3.56-point decrease in attainment per one-point increase in mean STARS score ($\beta=-3.56$). After introducing survey fixed effects, the coefficient decreased in absolute magnitude to $\beta=-3.17$. This attenuation of approximately 11% suggests that between-survey differences contribute to the overall association, although a negative relationship remains after accounting for these differences.
 
-Using CR2 cluster-robust standard errors with Satterthwaite-adjusted degrees of freedom, the survey-adjusted coefficient remained statistically significant (95% CI [$-4.890$, $-1.414$], $p=0.0027$). This approach accounts for heteroscedasticity and potential dependence between participants within the same survey.
+Using CR2 cluster-robust inference with Satterthwaite-adjusted degrees of freedom ($df=8.78$), the estimated survey-adjusted coefficient was $-3.17$ (95% CI [$-4.92$, $-1.42$], $p=0.00273$). Thus, within the same survey, a one-point higher mean STARS score was associated with attainment approximately 3.17 points lower on the 0–100 scale.
 
-The survey-adjusted model explained 28.4% of attainment variation ($R^2=0.284$), although this includes variation explained by survey effects. The partial $R^2$ for STARS was 0.0279, indicating that statistics anxiety explained approximately 2.8% of the remaining variation after accounting for survey differences. Thus, while the negative association was statistically significant, its explanatory contribution was modest.
+A difference of one overall sample standard deviation in anxiety (0.801) was associated with approximately 2.54 points lower attainment within the same survey. Compared with the overall attainment standard deviation of 16.9 points, this represents a modest association, equivalent to approximately 0.15 attainment standard deviations.
 
-### Model diagnostics and sensitivity analyses
+Survey effects alone explained 26.0% of attainment variation, increasing to 28.1% when STARS was included. The additional $R^2$ of 0.0209 represents an increase of 2.09 percentage points in total explained variation. The partial $R^2$ of 0.0283 indicates that STARS explained approximately 2.83% of the variation remaining after accounting for survey differences. These results demonstrate that statistical significance does not necessarily imply substantial explanatory power.
 
-Figure 2 presents the regression diagnostic plots used to assess whether the fitted model adequately described the data. The residual-versus-fitted plot suggested non-constant residual variance, with greater dispersion at lower fitted attainment values. The normal Q-Q plot also revealed departures from normality, particularly in the tails, indicating unusually large residuals.
+#### Model diagnostics
 
-These findings motivated the comparison of conventional, HC3 and CR2 standard errors. The conventional standard error for STARS was 0.482, increasing slightly to 0.505 under HC3 and more substantially to 0.767 under CR2. The larger clustered standard error indicates that allowing for within-survey dependence materially affects the estimated precision of the coefficient. Nevertheless, the negative association remained statistically significant.
+Regression diagnostics were used to assess the adequacy of the survey-adjusted linear model (Fox & Weisberg, 2019). Figure 4 presents residual-versus-fitted and normal Q-Q plots, allowing visual assessment of linearity, constant error variance and residual normality.
 
-CR2 inference was preferred because it addresses heteroscedasticity and possible within-survey dependence, with a small-sample adjustment appropriate to the limited number of surveys. However, it does not correct for potential non-linearity, influential observations or other model misspecification.
+The residual-versus-fitted plot exhibits slight curvature in the smoothing line, suggesting possible departures from linearity. Residual dispersion also varies across fitted values, providing evidence of heteroscedasticity. Several large negative residuals are apparent, while diagonal bands may reflect repeated attainment values arising from discrete grading systems.
+
+The normal Q-Q plot compares standardised residuals with theoretical quantiles from a normal distribution. Although the central portion approximately follows the reference line, substantial departures occur in both tails, particularly the lower tail. These indicate heavier tails than expected under normality and an asymmetry towards large negative residuals.
+
+The conventional standard error for STARS was 0.483, increasing to 0.507 under HC3 and 0.769 under CR2. The CR2 standard error was approximately 59% larger than the conventional estimate, demonstrating that accounting for potential within-survey dependence materially affects estimated uncertainty. Furthermore, the Satterthwaite-adjusted degrees of freedom of 8.78 highlight the limited effective information available for cluster-robust inference, despite the large participant sample.
+
+These findings support our choice of CR2 inference (Pustejovsky & Tipton, 2018). However, robust standard errors modify estimated uncertainty rather than the fitted regression coefficients and cannot correct non-linearity or influential observations. We therefore investigated these issues through additional model checks and sensitivity analyses.
 
 
-```{r stats-regression-diagnostics, echo=FALSE, fig.width=9, fig.height=4, fig.cap="Diagnostic plots for the survey-adjusted regression: residuals versus fitted values (left) and normal Q-Q plot (right)."}
+```{r stats-regression-diagnostics, echo=FALSE, fig.width=7, fig.height=3.8, fig.cap="Diagnostic plots for the survey-adjusted regression: residuals versus fitted values (left) and normal Q-Q plot (right)."}
 # Save existing graphical settings
 old_par <- par(no.readonly = TRUE)
 
@@ -1052,26 +1274,112 @@ plot(
 par(old_par)
 ```
 
+**Assessment of non-linearity**
 
-To investigate whether our findings depended on analytical decisions, we conducted sensitivity analyses involving grade conversion, questionnaire completeness, correlation method and influential observations.
+Given the slight curvature observed in the residual-versus-fitted plot, we investigated whether allowing a non-linear association improved model fit. Following standard polynomial regression methods (Fox & Weisberg, 2019), we fitted a quadratic model using centred STARS scores and their squared values, retaining survey fixed effects:
+
+$$
+Y_{ij}=\alpha_j+\beta_1(X_{ij}-\bar{X})+
+\beta_2(X_{ij}-\bar{X})^2+\varepsilon_{ij}.
+$$
+
+Centring can reduce non-essential collinearity between the linear and quadratic terms and allows $\beta_1$ to be interpreted as the estimated slope at the overall sample mean anxiety score. The quadratic coefficient, $\beta_2$, captures curvature in the relationship. We assessed this coefficient using CR2 cluster-robust inference and compared both $R^2$ and adjusted $R^2$, since ordinary $R^2$ cannot decrease when additional predictors are introduced.
+
+```{r stats-nonlinearity-check, include=FALSE}
+# Centre STARS around its overall sample mean
+nonlinear_data <- analysis_data %>%
+  mutate(
+    stars_centered = stars_mean - mean(stars_mean),
+    stars_squared = stars_centered^2
+  )
+
+# Fit quadratic regression with survey fixed effects
+model_quadratic <- lm(
+  grade_scaled ~ stars_centered + stars_squared +
+    factor(survey_id),
+  data = nonlinear_data
+)
+
+# CR2 cluster-robust inference
+quadratic_test <- clubSandwich::coef_test(
+  model_quadratic,
+  vcov = "CR2",
+  cluster = nonlinear_data$survey_id,
+  test = "Satterthwaite"
+)
+
+# Extract quadratic term
+quadratic_result <- quadratic_test[
+  quadratic_test$Coef == "stars_squared",
+]
+
+print(quadratic_result)
+
+# Compare model fit
+nonlinearity_comparison <- tibble(
+  Model = c("Linear", "Quadratic"),
+  N = c(
+    nobs(model_adjusted),
+    nobs(model_quadratic)
+  ),
+  R_squared = c(
+    summary(model_adjusted)$r.squared,
+    summary(model_quadratic)$r.squared
+  ),
+  Adjusted_R_squared = c(
+    summary(model_adjusted)$adj.r.squared,
+    summary(model_quadratic)$adj.r.squared
+  )
+)
+
+print(nonlinearity_comparison)
+
+# Additional explained variance from the quadratic term
+quadratic_delta_r2 <-
+  summary(model_quadratic)$r.squared -
+  summary(model_adjusted)$r.squared
+
+cat("Additional R-squared from quadratic term:",
+    quadratic_delta_r2, "\n")
+
+# CR2 confidence interval for the quadratic coefficient
+quadratic_ci <- quadratic_result$beta +
+  c(-1, 1) *
+  qt(0.975, df = quadratic_result$df_Satt) *
+  quadratic_result$SE
+
+cat("Quadratic coefficient 95% CI:",
+    quadratic_ci, "\n")
+```
+
+The quadratic coefficient was estimated as $\hat{\beta}_2=-0.431$ (CR2 SE $=0.483$, 95% CI [$-1.506$, $0.645$], $p=0.393$), providing insufficient evidence of quadratic curvature. Including the quadratic term increased explained variance by only 0.0385 percentage points ($\Delta R^2=0.000385$), while adjusted $R^2$ remained unchanged to three decimal places at 0.272. Given the negligible improvement in model fit and the greater interpretability of a constant slope, we retained the linear specification. However, this analysis investigates only quadratic curvature and does not rule out other forms of non-linearity.
+
+#### Sensitivity analyses
+
+Sensitivity analyses were conducted to assess whether our conclusions depended on particular data preparation, modelling or inclusion decisions. Unless otherwise stated, each analysis retained the survey-adjusted linear regression specification and CR2 cluster-robust inference used in the primary analysis.
+
+Restricting the sample to numerical grades assessed sensitivity to the approximate midpoint conversion of letter grades, while restricting it to participants with complete anxiety questionnaires assessed sensitivity to the 80% completion threshold. We additionally examined the exclusion of recorded numerical zero grades, whose interpretation was uncertain, and participants without any recorded attention checks, assessing the consequences of alternative inclusion decisions.
+
+Spearman's rank correlation ($\rho$) was calculated as an alternative to Pearson's correlation. By calculating association using ranked rather than original values, Spearman's correlation captures monotonic relationships without requiring linearity and reduces sensitivity to extreme numerical values (Spearman, 1904).
+
+We also investigated influential observations using Cook's distance (Cook, 1977), which measures the overall change in a fitted regression model resulting from the removal of an individual observation. It incorporates both residual magnitude and leverage:
+
+$$
+D_i=\frac{e_i^2}{p\hat{\sigma}^2}
+\frac{h_{ii}}{(1-h_{ii})^2},
+$$
+
+Here, $e_i$ is the residual, $h_{ii}$ is the observation's leverage, $p$ is the number of estimated regression coefficients and $\hat{\sigma}^2$ is the estimated residual variance. Leverage measures how unusual an observation's predictor values are relative to the remaining data. Cook's distance therefore identifies observations that may substantially influence the fitted model through a combination of large residuals and high leverage.
+
+Observations exceeding the heuristic screening threshold of $4/N$ were flagged and excluded in a sensitivity analysis. This threshold was used as an exploratory screening rule rather than a formal statistical test or an automatic criterion for removing potentially valid observations.
 
 ```{r stats-sensitivity-analyses, include=FALSE}
 # Sensitivity 1: Numerical grades only
 numeric_data <- analysis_data %>%
   filter(grade_method == "Numerical conversion")
 
-model_numeric <- lm(
-  grade_scaled ~ stars_mean + factor(survey_id),
-  data = numeric_data
-)
-
 # Sensitivity 2: Complete anxiety questionnaires
 complete_data <- smarvus_scored_complete
-
-model_complete <- lm(
-  grade_scaled ~ stars_mean + factor(survey_id),
-  data = complete_data
-)
 
 # Sensitivity 3: Spearman rank correlation
 spearman_result <- cor.test(
@@ -1081,18 +1389,14 @@ spearman_result <- cor.test(
   exact = FALSE
 )
 
-# Sensitivity 4: Influence diagnostics
-cooks_d <- cooks.distance(model_adjusted)
+print(spearman_result)
 
-# Conventional screening threshold
+# Sensitivity 4: Influential observations
+cooks_d <- cooks.distance(model_adjusted)
 cooks_threshold <- 4 / nrow(analysis_data)
 
-# Number of potentially influential observations
-n_influential <- sum(
-  cooks_d > cooks_threshold
-)
+n_influential <- sum(cooks_d > cooks_threshold)
 
-# Inspect the most influential observations
 influence_summary <- analysis_data %>%
   mutate(
     observation = row_number(),
@@ -1108,61 +1412,375 @@ influence_summary <- analysis_data %>%
   ) %>%
   slice_head(n = 10)
 
-# Retain Cook's distance plot as hidden exploration
-# (Not displayed in the final PDF)
-
-# Exclude flagged observations for sensitivity analysis only
 analysis_no_influential <- analysis_data[
   cooks_d <= cooks_threshold,
 ]
 
-model_no_influential <- lm(
-  grade_scaled ~ stars_mean + factor(survey_id),
-  data = analysis_no_influential
-)
+# Sensitivity 5: Exclude recorded numerical zero grades
+no_zero_data <- analysis_data %>%
+  filter(
+    !(grade_method == "Numerical conversion" &
+        !is.na(grade_num) & grade_num == 0)
+  )
 
-# Compare all survey-adjusted coefficients
-sensitivity_table <- tibble(
-  Analysis = c(
-    "Primary analysis",
-    "Numerical grades only",
-    "Complete questionnaires",
+# Sensitivity 6: Require at least one recorded attention check
+attention_checked_data <- analysis_data %>%
+  filter(n_checks_answered > 0)
+
+# Helper function to fit the same regression specification
+# and extract CR2 cluster-robust inference
+
+fit_sensitivity <- function(data, label) {
+
+  model <- lm(
+    grade_scaled ~ stars_mean + factor(survey_id),
+    data = data
+  )
+
+  stopifnot(nobs(model) == nrow(data))
+
+  result <- clubSandwich::coef_test(
+    model,
+    vcov = "CR2",
+    cluster = data$survey_id,
+    test = "Satterthwaite"
+  )
+
+  result <- result[result$Coef == "stars_mean", ]
+
+  critical_value <- qt(
+    0.975,
+    df = result$df_Satt
+  )
+
+  tibble(
+    Analysis = label,
+    N = nobs(model),
+    Surveys = n_distinct(data$survey_id),
+    Coefficient = result$beta,
+    SE = result$SE,
+    Lower_CI = result$beta - critical_value * result$SE,
+    Upper_CI = result$beta + critical_value * result$SE,
+    P_value = result$p_Satt
+  )
+}
+
+# Compare primary and sensitivity analyses
+sensitivity_table <- bind_rows(
+  fit_sensitivity(
+    analysis_data,
+    "Primary analysis"
+  ),
+  fit_sensitivity(
+    numeric_data,
+    "Numerical grades only"
+  ),
+  fit_sensitivity(
+    complete_data,
+    "Complete questionnaires"
+  ),
+  fit_sensitivity(
+    analysis_no_influential,
     "Excluding Cook's D flagged observations"
   ),
-  N = c(
-    nrow(analysis_data),
-    nrow(numeric_data),
-    nrow(complete_data),
-    nrow(analysis_no_influential)
+  fit_sensitivity(
+    no_zero_data,
+    "Excluding recorded zero grades"
   ),
-  Coefficient = c(
-    unname(coef(model_adjusted)["stars_mean"]),
-    unname(coef(model_numeric)["stars_mean"]),
-    unname(coef(model_complete)["stars_mean"]),
-    unname(coef(model_no_influential)["stars_mean"])
+  fit_sensitivity(
+    attention_checked_data,
+    "At least one recorded attention check"
+  )
+) %>%
+  mutate(
+    Change_in_magnitude_pct = 100 * (
+      abs(Coefficient) / abs(beta) - 1
+    )
+  )
+
+print(sensitivity_table, width = Inf)
+
+# Summarise observations excluded in additional checks
+exclusion_sensitivity <- tibble(
+  Check = c(
+    "Cook's distance",
+    "Recorded numerical zero grades",
+    "No recorded attention checks"
+  ),
+  Excluded = c(
+    n_influential,
+    nrow(analysis_data) - nrow(no_zero_data),
+    nrow(analysis_data) - nrow(attention_checked_data)
+  )
+) %>%
+  mutate(
+    Percentage = 100 * Excluded / nrow(analysis_data)
+  )
+
+print(exclusion_sensitivity)
+
+print(influence_summary)
+```
+
+Table 4 summarises the sensitivity of the survey-adjusted association to alternative analytical decisions. Restricting the sample to numerical grades or complete anxiety questionnaires increased the coefficient magnitude by only 2.6% and 2.0%, respectively. Requiring at least one recorded attention check reduced the sample by 156 participants (10.4%) and removed one survey, but reduced the coefficient magnitude by only 3.9%. These findings suggest that the estimated association is relatively insensitive to these inclusion decisions.
+
+Spearman's rank correlation was also negative ($\rho=-0.188$), with a magnitude similar to Pearson's correlation ($r=-0.169$). This indicates that the direction of the unadjusted association was not specific to the choice of Pearson's correlation. We interpret this comparison descriptively because conventional correlation significance tests do not account for survey clustering.
+
+```{r stats-sensitivity-table, echo=FALSE}
+sensitivity_display <- sensitivity_table %>%
+  mutate(
+    CI = sprintf("[%.2f, %.2f]", Lower_CI, Upper_CI),
+    P_value = format.pval(
+      P_value,
+      digits = 3,
+      eps = 0.001
+    ),
+    Change = sprintf("%+.1f%%", Change_in_magnitude_pct)
+  ) %>%
+  select(
+    Analysis,
+    N,
+    Surveys,
+    Coefficient,
+    CI,
+    P_value,
+    Change
+  )
+
+knitr::kable(
+  sensitivity_display,
+  digits = 2,
+  col.names = c(
+    "Analysis",
+    "N",
+    "Surveys",
+    "Coefficient",
+    "95% CI",
+    "p-value",
+    "Change"
+  ),
+  caption = paste(
+    "Sensitivity of the survey-adjusted STARS coefficient",
+    "to alternative analytical decisions.",
+    "Confidence intervals use CR2 cluster-robust inference.",
+    "Change denotes the percentage change in coefficient",
+    "magnitude relative to the primary analysis."
   )
 )
 ```
 
-The results are summarised in Table 3. Restricting the sample to numerical grades or complete anxiety questionnaires produced estimates close to the primary coefficient, suggesting that the association was relatively insensitive to these inclusion decisions. Spearman's rank correlation was also negative ($\rho=-0.185$, $p<0.001$), indicating that the direction of the unadjusted relationship was not specific to Pearson's correlation.
+Cook's distance identified 93 potentially influential observations (6.2% of the primary sample). Excluding these observations reduced the estimated coefficient from $-3.17$ to $-2.68$, a 15.6% reduction in absolute magnitude. The most influential observation belonged to the Macquarie survey, motivating further investigation of influence at the survey level.
 
-```{r stats-sensitivity-table, echo=FALSE}
-knitr::kable(
-  sensitivity_table,
-  digits = 3,
-  col.names = c(
-    "Analysis",
-    "N",
-    "STARS coefficient"
-  ),
-  caption = "Sensitivity of the survey-adjusted STARS coefficient to alternative analytical decisions."
+Among the participant-level sensitivity analyses, excluding the 16 recorded numerical zero grades (1.1% of participants) produced the largest change in coefficient magnitude, reducing it by 17.2% to $-2.62$. This demonstrates that a small proportion of unusually low attainment values can materially affect the estimated strength of the association. However, these grades could represent genuine low attainment, and their exclusion without further evidence could introduce bias.
+
+All alternative regression estimates remained negative, with CR2 confidence intervals excluding zero. Therefore, the direction of the association was consistent across the sensitivity analyses, although its magnitude was more sensitive to influential observations and recorded zero grades. We retained these participants in the primary analysis because statistical influence or unusually low attainment alone does not establish that observations are incorrect.
+
+**Survey-level robustness**
+
+Given the unequal survey sizes and the presence of influential observations within smaller surveys, we conducted a leave-one-survey-out sensitivity analysis, sequentially excluding each survey and refitting the primary regression model. This assessed whether the overall association was disproportionately influenced by any individual survey.
+
+We also investigated the overlap between observations flagged by Cook's distance and recorded zero grades to establish whether these sensitivity analyses captured related sources of influence.
+
+As the 19 surveys represented 17 universities, surveys belonging to the same university may not be independent. We therefore repeated both CR2 inference and the cluster bootstrap using universities rather than surveys as clusters, retaining the original survey fixed effects in the regression model. This assessed sensitivity to the assumed dependence structure (Field & Welsh, 2007; Pustejovsky & Tipton, 2018).
+
+Finally, we examined the common-slope assumption by fitting a model containing interactions between STARS and survey membership, allowing the anxiety–attainment association to vary across surveys. We compared survey-specific coefficient estimates and adjusted $R^2$ against the common-slope model (Gelman & Hill, 2007). These comparisons were interpreted descriptively because small survey samples may produce unstable coefficients and improved in-sample fit does not necessarily indicate genuine population-level heterogeneity.
+
+```{r stats-survey-robustness, include=FALSE}
+# Leave-one-survey-out sensitivity analysis
+
+survey_ids <- sort(unique(analysis_data$survey_id))
+
+leave_one_out <- purrr::map_dfr(
+  survey_ids,
+  function(survey) {
+
+    reduced_data <- analysis_data %>%
+      filter(survey_id != survey)
+
+    fit_sensitivity(reduced_data, survey)
+  }
+) %>%
+  rename(Excluded_survey = Analysis) %>%
+  mutate(
+    Change_pct = 100 * (
+      abs(Coefficient) / abs(beta) - 1
+    )
+  ) %>%
+  arrange(desc(abs(Change_pct)))
+
+print(leave_one_out, n = Inf, width = Inf)
+
+# Summarise leave-one-survey-out results
+loo_summary <- leave_one_out %>%
+  summarise(
+    Minimum_coefficient = min(Coefficient),
+    Maximum_coefficient = max(Coefficient),
+    All_negative = all(Coefficient < 0),
+    All_CIs_exclude_zero = all(Upper_CI < 0),
+    Largest_change_pct = max(abs(Change_pct))
+  )
+
+print(loo_summary, width = Inf)
+
+
+# Overlap between influential observations and zero grades
+
+influence_overlap <- analysis_data %>%
+  mutate(
+    Influential = cooks_d > cooks_threshold,
+    Zero_grade = grade_method == "Numerical conversion" &
+      !is.na(grade_num) & grade_num == 0
+  ) %>%
+  summarise(
+    Influential_total = sum(Influential),
+    Zero_total = sum(Zero_grade),
+    Both = sum(Influential & Zero_grade),
+    Influential_only = sum(Influential & !Zero_grade),
+    Zero_only = sum(!Influential & Zero_grade)
+  )
+
+print(influence_overlap, width = Inf)
+
+
+# University-level clustering
+
+stopifnot(!anyNA(analysis_data$university))
+
+university_test <- clubSandwich::coef_test(
+  model_adjusted,
+  vcov = "CR2",
+  cluster = analysis_data$university,
+  test = "Satterthwaite"
 )
+
+university_result <- university_test[
+  university_test$Coef == "stars_mean",
+]
+
+university_ci <- university_result$beta +
+  c(-1, 1) *
+  qt(0.975, university_result$df_Satt) *
+  university_result$SE
+
+clustering_comparison <- tibble(
+  Cluster = c("Survey", "University"),
+  N_clusters = c(
+    n_distinct(analysis_data$survey_id),
+    n_distinct(analysis_data$university)
+  ),
+  Coefficient = c(beta, university_result$beta),
+  SE = c(se, university_result$SE),
+  DF = c(df_satt, university_result$df_Satt),
+  Lower_CI = c(ci[1], university_ci[1]),
+  Upper_CI = c(ci[2], university_ci[2]),
+  P_value = c(p_cr2, university_result$p_Satt)
+)
+
+print(clustering_comparison, width = Inf)
+
+
+# University-level bootstrap for headline effect size
+
+set.seed(10108)
+
+university_rows <- split(
+  seq_len(nrow(analysis_data)),
+  analysis_data$university
+)
+
+n_universities <- length(university_rows)
+
+bootstrap_university_r <- replicate(B, {
+
+  sampled_universities <- sample.int(
+    n_universities,
+    size = n_universities,
+    replace = TRUE
+  )
+
+  sampled_rows <- unlist(
+    university_rows[sampled_universities],
+    use.names = FALSE
+  )
+
+  cor(
+    analysis_data$stars_mean[sampled_rows],
+    analysis_data$grade_scaled[sampled_rows]
+  )
+})
+
+stopifnot(all(is.finite(bootstrap_university_r)))
+
+university_d_ci <- quantile(
+  r_to_d(bootstrap_university_r),
+  probs = c(0.025, 0.975),
+  names = FALSE
+)
+
+bootstrap_comparison <- tibble(
+  Cluster = c("Survey", "University"),
+  N_clusters = c(n_clusters, n_universities),
+  Cohen_d = d_estimate,
+  Lower_CI = c(d_cluster_ci[1], university_d_ci[1]),
+  Upper_CI = c(d_cluster_ci[2], university_d_ci[2])
+)
+
+print(bootstrap_comparison)
+
+
+# Survey-specific regression slopes
+
+survey_slopes <- analysis_data %>%
+  group_by(survey_id) %>%
+  group_modify(~ {
+
+    model <- lm(grade_scaled ~ stars_mean, data = .x)
+
+    tibble(
+      N = nrow(.x),
+      Coefficient = unname(coef(model)["stars_mean"])
+    )
+  }) %>%
+  ungroup() %>%
+  arrange(Coefficient)
+
+print(survey_slopes, n = Inf)
+
+# Compare common-slope and survey-specific slope models
+
+model_varying_slopes <- lm(
+  grade_scaled ~ stars_mean * factor(survey_id),
+  data = analysis_data
+)
+
+slope_comparison <- tibble(
+  Model = c("Common slope", "Survey-specific slopes"),
+  Parameters = c(
+    model_adjusted$rank,
+    model_varying_slopes$rank
+  ),
+  R_squared = c(
+    summary(model_adjusted)$r.squared,
+    summary(model_varying_slopes)$r.squared
+  ),
+  Adjusted_R_squared = c(
+    summary(model_adjusted)$adj.r.squared,
+    summary(model_varying_slopes)$adj.r.squared
+  )
+)
+
+print(slope_comparison)
 ```
 
-Cook's distance identified 95 observations, approximately 6.3% of the primary sample, exceeding the conventional screening threshold of $4/N$. Excluding these observations reduced the coefficient from $-3.152$ to $-2.685$, a 14.8% reduction in absolute magnitude. Although the negative direction remained unchanged, the result indicates some sensitivity to influential observations.
+The leave-one-survey-out analysis produced coefficients ranging from $-3.39$ to $-2.51$, with all 19 CR2 confidence intervals excluding zero. Excluding UC Louvain produced the largest reduction in coefficient magnitude (20.8%), whereas excluding Macquarie reduced it by only 1.77%, despite several influential individual observations originating from that survey. These findings indicate that the negative association was not driven exclusively by any single survey, although UC Louvain materially influenced its estimated magnitude.
 
-Importantly, Cook's distance identifies potentially influential observations rather than necessarily erroneous data. We therefore retained all participants in the primary analysis and treated this exclusion as exploratory.
+All 16 recorded numerical zero grades were among the 93 observations flagged by Cook's distance. Consequently, the attenuation observed when excluding influential observations and zero grades reflects overlapping sources of influence rather than entirely separate sensitivity findings.
 
+Repeating CR2 inference at the university level produced virtually identical results (SE $=0.769$, 95% CI [$-4.92$, $-1.42$], $p=0.00277$). Similarly, bootstrapping the 17 universities produced an approximate Cohen's $d$ confidence interval of [$-0.519$, $-0.147$], closely matching the survey-level bootstrap interval of [$-0.520$, $-0.147$]. Our conclusions were therefore insensitive to these two alternative clustering structures.
+
+Survey-specific regression coefficients ranged from $-19.0$ to $1.72$, with 16 of the 19 estimates being negative. Allowing survey-specific slopes increased $R^2$ from 0.281 to 0.310 and adjusted $R^2$ from 0.272 to 0.292. This suggests that the common-slope model may conceal meaningful heterogeneity between surveys. However, some surveys contained very few participants, making their individual estimates potentially unstable. These exploratory comparisons do not constitute a formal test of slope equality.
+
+We retained the common-slope model as a simpler summary of the pooled within-survey association, rather than assuming that the relationship was identical across educational settings. The estimated coefficient gives greater weight to surveys contributing more within-survey variation in STARS. Overall, the direction of the association was consistent across the primary model and sensitivity analyses, although its magnitude was sensitive to influential observations, recorded zero grades and survey composition.
 
 ## Distinguishing statistics and mathematics anxiety
 
@@ -1505,17 +2123,76 @@ Finally, the observational nature of the data prevents causal conclusions. Highe
 
 Higher statistics anxiety was associated with lower academic attainment, even after accounting for survey differences and mathematics anxiety. Although this association remained negative across the alternative analyses examined, its explanatory contribution was modest. Statistics anxiety provided some additional explanatory information beyond mathematics anxiety, but there was insufficient evidence that its association with attainment was stronger. Overall, these findings suggest a modest negative relationship between statistics anxiety and attainment, without establishing causality.
 
+
+
 ## References
+
+Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R. (2009). *Introduction to meta-analysis*. John Wiley & Sons. https://doi.org/10.1002/9780470743386
+
+Cook, R. D. (1977). Detection of influential observation in linear regression. *Technometrics*, 19(1), 15–18. https://doi.org/10.1080/00401706.1977.10489493
+
+Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge University Press. https://doi.org/10.1017/CBO9780511802843
+
+Field, C. A., & Welsh, A. H. (2007). Bootstrapping clustered data. *Journal of the Royal Statistical Society: Series B (Statistical Methodology)*, 69(3), 369–390. https://doi.org/10.1111/j.1467-9868.2007.00593.x
+
+Fox, J., & Weisberg, S. (2019). *An R companion to applied regression* (3rd ed.). SAGE Publications. https://www.john-fox.ca/Companion/
+
+Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models*. Cambridge University Press. https://doi.org/10.1017/CBO9780511790942
+
+Kraft, M. A. (2020). Interpreting effect sizes of education interventions. *Educational Researcher*, 49(4), 241–253. https://doi.org/10.3102/0013189X20912798
+
+MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent covariance matrix estimators with improved finite sample properties. *Journal of Econometrics*, 29(3), 305–325. https://doi.org/10.1016/0304-4076(85)90158-7
+
+Pustejovsky, J. E., & Tipton, E. (2018). Small-sample methods for cluster-robust variance estimation and hypothesis testing in fixed effects models. *Journal of Business & Economic Statistics*, 36(4), 672–683. https://doi.org/10.1080/07350015.2016.1247004
+
+Spearman, C. (1904). The proof and measurement of association between two things. *The American Journal of Psychology*, 15(1), 72–101. https://doi.org/10.2307/1412159
 
 Terry, J., et al. (2023). Data from an International Multi-Centre Study of Statistics and Mathematics Anxieties and Related Variables in University Students (the SMARVUS Dataset). *Journal of Open Psychology Data*, 11(1), 8. https://doi.org/10.5334/jopd.80
 
-**University of Limerick, Faculty of Education and Health Sciences.** (n.d.). *Module grading and award classification*. https://www.ul.ie/ehs/student-grading-and-award-classification
+Universitas Brawijaya, Program of Information Technology and Computer Science. (2015). *Letter of statement No. 4215/UN10.36/AK/2015: Grade conversion table*. https://filkom.ub.ac.id/wp-content/uploads/2021/04/07_Pedoman_Penilaian_dan_Perhitungan_Indeks_Prestasi_PTIIK_ingg.pdf
 
-**Universitas Brawijaya, Program of Information Technology and Computer Science.** (2015). *Letter of statement No. 4215/UN10.36/AK/2015: Grade conversion table*. https://filkom.ub.ac.id/wp-content/uploads/2021/04/07_Pedoman_Penilaian_dan_Perhitungan_Indeks_Prestasi_PTIIK_ingg.pdf
+University of Limerick, Faculty of Education and Health Sciences. (n.d.). *Module grading and award classification*. https://www.ul.ie/ehs/student-grading-and-award-classification
 
-**York University.** (2012). *Faculty rules: Grading*. 2012–2013 Undergraduate Calendar. https://calendars.registrar.yorku.ca/2012-2013/faculty_rules/AP/grading.htm
+York University. (2012). *Faculty rules: Grading*. 2012–2013 Undergraduate Calendar. https://calendars.registrar.yorku.ca/2012-2013/faculty_rules/AP/grading.htm
+
+\newpage
 
 ## Appendix: R code
 
-```{r code-appendix, ref.label=knitr::all_labels(), echo=TRUE, eval=FALSE}
+```{r code-appendix, echo=FALSE, results='asis'}
+# Retrieve all analysis chunks, excluding the appendix itself
+labels <- setdiff(knitr::all_labels(), "code-appendix")
+
+for (label in labels) {
+
+  # Retrieve the original R code
+  code <- knitr::knit_code$get(label)
+
+  # Skip empty chunks
+  if (length(code) == 0) next
+
+  # Create a readable heading
+  heading <- gsub("[-_]", " ", label)
+
+  if (knitr::is_latex_output()) {
+  cat("\n\\par\\medskip\\noindent\\textbf{",
+      heading, "}\\par\n", sep = "")
+} else {
+  cat("\n\n**", heading, "**\n\n", sep = "")
+}
+
+  if (knitr::is_latex_output()) {
+    cat("\\begin{Highlighting}\n")
+    cat(code, sep = "\n")
+    cat("\n\\end{Highlighting}\n\n")
+  } else {
+    cat("```r\n")
+    cat(code, sep = "\n")
+    cat("\n```\n\n")
+  }
+}
 ```
+
+
+
+
