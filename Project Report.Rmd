@@ -645,7 +645,7 @@ Figure 1 shows approximately symmetric distributions centered near 3, with R-MAR
 STARS was selected as the primary statistics anxiety measure because it was designed specifically for statistics contexts and captures classroom experiences such as interpretation and help-seeking anxiety.
 
 
-```{r stars-subscale-plot, echo=FALSE, fig.height=4.5, fig.width=7, fig.cap="Mean anxiety score for each STARS item grouped by subscale."}
+```{r stars-subscale-plot, echo=FALSE, fig.height=4.3, fig.width=7, fig.pos="H", out.extra="", fig.cap="Mean anxiety score for each STARS item grouped by subscale."}
 # Assign the 23 STARS items to their 3 subscales and add short labels
 stars_labels <- c(
   "Studying for a statistics exam",
@@ -711,7 +711,7 @@ Figure 2 shows that exam related situations generated the highest anxiety rating
 
 To check the distribution of our outcome variable before modelling, Figure 3 shows the distribution of converted attainment grades across the 1,502 participants in the final sample (mean = 69.3, SD = 16.9). Grades are concentrated between 60 and 90, with a long left tail stretching down to the 16 recorded zero grades.
 
-```{r attainment-distribution-plot, echo=FALSE, fig.height=3.2, fig.width=6.2, fig.cap="Distribution of converted academic attainment grades in the final analysis sample (N = 1,502)."}
+```{r attainment-distribution-plot, echo=FALSE, fig.height=3.2, fig.width=6.2, fig.pos="H", out.extra="", fig.cap="Distribution of converted academic attainment grades in the final analysis sample (N = 1,502)."}
 ggplot(smarvus_scored_80, aes(x = grade_scaled)) +
   geom_histogram(binwidth = 5, fill = "steelblue", colour = "white", boundary = 0) +
   scale_x_continuous(limits = c(0, 100), breaks = seq(0, 100, 20)) +
@@ -863,7 +863,7 @@ Second, combining questionnaire items into a single mean score may hide differen
 
 
 
-We investigated the association between statistics anxiety (mean STARS score, 1-5) and academic attainment (standardised grade, 0-100) using Pearson's correlation and linear regression. The final sample comprised 1,502 participants across 19 surveys, representing 17 universities in 10 countries.
+We investigated the association between statistics anxiety (mean STARS score, 1-5) and academic attainment (standardised grade, 0-100) using Pearson's correlation and linear regression. In the SMARVUS dataset, each survey corresponds to a separate university survey cohort (19 surveys across 17 universities), so students within the same survey were from the same institution and graded under the same institutional grading system.
 
 #### Correlation and effect size
 
@@ -884,7 +884,7 @@ To account for potential within-survey dependence, we constructed a 95% confiden
 
 
 
-Standardising grades does not eliminate differences in assessment practices between insitutions. We therefore fitted a linear regression with survey fixed effects (Gelman & Hill, 2007):
+Standardising grades does not eliminate differences in assessment practices between institutions. We therefore fitted a linear regression with survey fixed effects (Gelman & Hill, 2007):
 
 $$
 Y_{ij}=\alpha_j+\beta X_{ij}+\varepsilon_{ij},
@@ -896,9 +896,7 @@ The coefficient $\beta$ estimates the difference in association between anxiety 
 
 #### Statistical inference
 
-
-
-We compared conventional, HC3 heteroscedasticity-robust and CR2 cluster-robust standard errors. CR2 was selected for primary inference because it accomodates heteroscedacity and within-survey dependence, with a small-sample adjustment particularly relevant given the 19 survey clusters (Pustejovsky & Tipton, 2018). Confidence intervals and p-values used Satterthwaite approximation, which adjust the degrees of freedom to account for uncertainty arising from the limited number of clusters.
+In this dataset, students are grouped into 19 surveys, which act as clusters because students in the same survey share an institution and grading environment. To measure uncertainty around our slope estimate, we compared three types of standard errors. Standard ordinary least squares (OLS) confidence intervals assume that every student is independent and residual spread is constant. HC3 standard errors (MacKinnon & White, 1985) allow residual spread to vary across observations. CR2 cluster-robust standard errors (Pustejovsky & Tipton, 2018) allow both uneven spread and correlation between students in the same survey cluster, and include a small-sample adjustment suited to having 19 clusters. Our $p$-values and 95% confidence intervals also used the Satterthwaite degrees-of-freedom adjustment to reflect the limited number of clusters.
 
 
 #### Explanatory power
@@ -1135,7 +1133,7 @@ The cluster bootstrap interval is preferred because it accommodates potential wi
 
 The corresponding $R^2=0.0286$ indicates that statistics anxiety explained only 2.86% of attainment variation in the unadjusted model. While modest, this association may still be educationally relevant (Kraft, 2020), although the observational data cannot establish causality.
 
-```{r stats-anxiety-attainment-plot, echo=FALSE, message=FALSE, fig.width=6.5, fig.height=3.8, fig.cap="Unadjusted relationship between mean STARS score and converted academic attainment. The red line represents the fitted ordinary least squares regression. Points are partially transparent and horizontally jittered to reduce overplotting."}
+```{r stats-anxiety-attainment-plot, echo=FALSE, message=FALSE, fig.width=6.5, fig.height=3.8, fig.cap="Unadjusted relationship between mean STARS score and converted academic attainment. The red line represents the fitted ordinary least squares regression."}
 
 ggplot(
   analysis_data,
@@ -1167,7 +1165,7 @@ ggplot(
   )
 ```
 
-Figure 3 illustrates the negative association between statistics anxiety and attainment, with substantial variation in attainment among participants reporting similar anxiety levels. Horizontal bands lilely reflect discrete grading systems and letter-grade conversions, while unusually low attainment values motivate further sensitivity analysis. As the plot combines observations across surveys, the relationship may partly reflect between-survey differences, motivating the survey-adjusted regression.
+Figure 4 illustrates the negative association between statistics anxiety and attainment, with substantial variation in attainment among participants reporting similar anxiety levels. Horizontal bands lilely reflect discrete grading systems and letter-grade conversions, while unusually low attainment values motivate further sensitivity analysis. As the plot combines observations across surveys, the relationship may partly reflect between-survey differences, motivating the survey-adjusted regression.
 
 
 
@@ -1259,9 +1257,9 @@ cat("Coefficient attenuation (%):",
 
 ```
 
-The unadjusted regression estimated a 3.56-point decrease in attainment per one-point increase in mean STARS score ($\beta=-3.56$). After introducing survey fixed effects, the coefficient decreased in absolute magnitude by approximately 11% $\beta=-3.17$, suggesting that between-survey differences partly contributed to the unadjusted association.
+The unadjusted regression estimated a 3.56-point decrease in attainment per one-point increase in mean STARS score ($\beta=-3.56$). After introducing survey fixed effects, the coefficient decreased in absolute magnitude by approximately 11% ($\beta=-3.17$), suggesting that between-survey differences partly contributed to the unadjusted association.
 
-Using CR2 cluster-robust inference with Satterthwaite-adjusted degrees of freedom ($df=8.78$), the survey-adjusted coefficient remained negative (95% CI [$-4.92$, $-1.42$], $p=0.00273$), Thus, within surveys, a one-point higher mean STARS score was associated with attainment approximately 3.17 percentage points lower. A one-standard-deviation increase in STARS corresponded to approximately 2.54 attainment points, or 0.15 attainment standard deviations.
+Using CR2 cluster-robust inference with Satterthwaite adjusted degrees of freedom ($df=8.78$), the survey-adjusted coefficient remained negative (95% CI [$-4.92$, $-1.42$], $p=0.00273$). Thus, within surveys, students who scored one point higher on STARS achieved grades approximately 3.17 percentage points lower on average. A one-standard-deviation increase in STARS corresponded to approximately 2.54 attainment points, or 0.15 attainment standard deviations.
 
 Survey effects alone explained 26.0% of attainment variation, increasing to 28.1% when STARS was included (\(\Delta R^2=0.0209\); partial \(R^2=0.0283\)). Although the association remains statistically significant after survey adjustment, these results demonstrate that statistical significance does not necessarily imply substantial explanatory power.
 
@@ -1269,9 +1267,9 @@ Survey effects alone explained 26.0% of attainment variation, increasing to 28.1
 
 
 
-We assessed the survey-adjusted regression using residual-versus-fitted and normal Q-Q plots (Figure 4) to investigate model adequacy (Fox & Weisberg, 2019).
+We assessed the survey-adjusted regression using residual-versus-fitted and normal Q-Q plots (Figure 5) to investigate model adequacy (Fox & Weisberg, 2019).
 
-```{r stats-regression-diagnostics, echo=FALSE, fig.width=7, fig.height=3.8, fig.cap="Diagnostic plots for the survey-adjusted regression: residuals versus fitted values (left) and normal Q-Q plot (right)."}
+```{r stats-regression-diagnostics, echo=FALSE, fig.width=6.5, fig.height=3.8, fig.pos="H", out.extra="", fig.cap="Diagnostic plots for the survey-adjusted regression: residuals versus fitted values (left) and normal Q-Q plot (right)."}
 # Save existing graphical settings
 old_par <- par(no.readonly = TRUE)
 
@@ -1310,7 +1308,7 @@ par(old_par)
 ```
 The residual-versus-fitted plot shows slight curvature and varying residual dispersion, suggesting possible non-linearity and heteroscedasticity. The Q-Q plot exhibits substantial departures from normality, particularly in the lower tail, indicating unusually large negative residuals. Diagonal bands in the residual plot may reflect repeated attainment values arising from discrete grading systems.
 
-The ordinary least squares standard error for STARS was 0.483, increasing to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, CR2 standard errors only adjust the confidence intervals and p-values they do not fix a curved relationship or prevent extreme observations from impacting the regression line. We therefore check for non-linearity and influential observations in the following sections.
+The standard OLS error for STARS was 0.483, compared to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, CR2 standard errors only adjust the confidence intervals and p-values they do not fix a curved relationship or prevent extreme observations from impacting the regression line. We therefore check for non-linearity and influential observations in the following sections.
 
 
 
@@ -1394,13 +1392,13 @@ cat("Quadratic coefficient 95% CI:",
     quadratic_ci, "\n")
 ```
 
-The quadratic coefficient was $\hat{\beta}_2=-0.431$ (CR2 $SE=0.483$, 95% CI ($[-1.506,0.645]$), ($p=0.393$)), providing insufficient evidence of quadratic curvature. Including this term increased $R^2$ by only 0.000385, while adjusted $R^2$ remained approximately 0.272. Given the negligible improvement in model fit, we retained the simpler linear specification, although other forms of non-linearity cannot be ruled out.
+The quadratic coefficient was $\hat{\beta}_2=-0.431$ (CR2 $SE=0.483$, 95% CI $[-1.506,0.645]$, $p=0.393$), providing insufficient evidence of quadratic curvature. Including this term increased $R^2$ by only 0.000385, while adjusted $R^2$ remained approximately 0.272. Given the negligible improvement in model fit, we retained the simpler linear specification, although other forms of non-linearity cannot be ruled out.
 
 #### Sensitivity analyses
 
 We investigated the sensitivity of our findings to alternative data preparation and modelling decisions, retaining survey fixed effects and CR2 inference throughout the regression analyses.
 
-We repeated the regression using numerical grades only, complete with anxiety questionnaires, and participants with at least one recorded attention check. We also investigated the exclusion of recorded zero grades, whose interpretation remained uncertain, and influential observations identified using Cook's Distance (Cook, 1977). Cook's distance combines residual magnitude and leverage to identify observations that may disproportionately influence the fitted model. Observations exceeding the heuristic threshold of $4/N$ were excluded in a sensitivity analysis, rather than assumed to be invalid.
+We repeated the regression using numerical grades only, complete anxiety questionnaires, and participants with at least one recorded attention check. We also investigated the exclusion of recorded zero grades, whose interpretation remained uncertain, and influential observations identified using Cook's Distance (Cook, 1977). Cook's distance combines residual magnitude and leverage to identify observations that may disproportionately influence the fitted model. Observations exceeding the heuristic threshold of $4/N$ were excluded in a sensitivity analysis, rather than assumed to be invalid.
 
 Spearman's rank correlation was also calculated to assess sensitivity to the choice of correlation measure. The association remained negative $\rho=-0.188$, compared with Pearsons $r=-0.169$, suggesting a consistent direction across both measures.
 
@@ -1597,7 +1595,7 @@ knitr::kable(
 
 
 
-Table 3 shows that restricting the sample to numerical grades, complete questionnaries or participants with recorded attention checks changed the coefficient magnitude by less than 4%. However, excluding the 93 observations flagged by Cook's distance (6.2% of participants) reduced the coefficient magnitude the by 15.6%, while excluding the 16 recorded zero grades (1.1%) produced a 17.2% reduction.
+Table 4 shows that restricting the sample to numerical grades, complete questionnaries or participants with recorded attention checks changed the coefficient magnitude by less than 4%. However, excluding the 93 observations flagged by Cook's distance (6.2% of participants) reduced the coefficient magnitude by 15.6%, while excluding the 16 recorded zero grades (1.1%) produced a 17.2% reduction.
 
 All sensitivity estimates remained negative, with CR2 confidence intervals excluding zero. Although the direction of the association was consistent, its magnitude was more sensitive to influential observations and unusually low attainment values. These observations were retained in the primary analysis because statistical influence or unusually low grades alone do not establish that they are invalid, and excluding genuine observations could introduce bias.
 
@@ -1607,7 +1605,7 @@ All sensitivity estimates remained negative, with CR2 confidence intervals exclu
 
 We conducted a leave-one-survey-out analysis, sequentially excluding each survey and refitting the primary regression to assess whether individual surveys disproportionately influenced the results. We also repeated CR2 inference and the cluster bootstrap using universities rather than surveys as clusters, accounting for potential dependence between surveys from the same institution.
 
-To investigate the assumption that all surveys have the same slope, we fitted a model allowing the STARS coefficient to vary between surveys through interaction terms, comparing model fit using \(R^2\) and adjusted \(R^2\) (Gelman & Hill, 2007).
+To investigate the assumption that all surveys have the same slope, we fitted a model allowing the STARS coefficient to vary between surveys through interaction terms and compared model fit using \(R^2\) and adjusted \(R^2\) (Gelman & Hill, 2007).
 
 The leave-one-survey-out coefficients ranged from \(-3.39\) to \(-2.51\), with all 19 CR2 confidence intervals excluding zero. Excluding UC Louvain produced the largest reduction in coefficient magnitude (20.8%), whereas excluding Macquarie reduced it by only 1.77%, despite several influential individual observations originating from that survey. This suggests that individual-level influence does not necessarily translate into substantial survey-level influence, although UC Louvain materially affected the pooled estimate.
 
