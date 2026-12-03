@@ -1974,7 +1974,8 @@ our conclusions depended on particular analytical decisions.</p>
 was negative (Pearson’s <span class="math inline">\(r=-0.169\)</span>),
 corresponding to an approximate Cohen’s <span class="math inline">\(d=-0.343\)</span> based on 1,502 participants. The
 survey-cluster bootstrap 95% confidence interval for <span class="math inline">\(d\)</span> was [<span class="math inline">\(-0.520\)</span>, <span class="math inline">\(-0.147\)</span>], approximately 81% wider than the
-conventional confidence interval of [<span class="math inline">\(-0.446\)</span>, <span class="math inline">\(-0.241\)</span>]. Although both excluded zero, the
+conventional confidence interval, assuming independent observations, of
+[<span class="math inline">\(-0.446\)</span>, <span class="math inline">\(-0.241\)</span>]. Although both excluded zero, the
 difference highlights the importance of accounting for within-survey
 dependence when estimating uncertainty.</p>
 <p>The cluster bootstrap interval is preferred because it accommodates
@@ -2000,7 +2001,7 @@ anxiety and attainment, with substantial variation in attainment among
 participants reporting similar anxiety levels. Horizontal bands lilely
 reflect discrete grading systems and letter-grade conversions, while
 unusually low attainment values motivate further sensitivity analysis.
-As the plot combines observations across surveys, the relationshop may
+As the plot combines observations across surveys, the relationship may
 partly reflect between-survey differences, motivating the
 survey-adjusted regression.</p>
 </div>
@@ -2039,17 +2040,17 @@ fitted values (left) and normal Q-Q plot (right).
 </div>
 <p>The residual-versus-fitted plot shows slight curvature and varying
 residual dispersion, suggesting possible non-linearity and
-heteroscedasticity. The Q-Q plot exhibit substantial departures from
+heteroscedasticity. The Q-Q plot exhibits substantial departures from
 normality, particularly in the lower tail, indicating unusually large
 negative residuals. Diagonal bands in the residual plot may reflect
 repeated attainment values arising from discrete grading systems.</p>
-<p>The conventional standard error for STARS was 0.483, increasing to
-0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately
-59% larger than the conventional standard error, highlighting the
-importance of accounting for potential within-survey dependence.
-However, robust standard errors adjust estimated uncertainty rather than
-correcting non-linearity or influential observations, motivating further
-model check and sensitivity analyses.</p>
+<p>The ordinary least squares standard error for STARS was 0.483,
+increasing to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was
+approximately 59% larger than the conventional standard error,
+highlighting the importance of accounting for potential within-survey
+dependence. However, robust standard errors adjust estimated uncertainty
+rather than correcting non-linearity or influential observations,
+motivating further model check and sensitivity analyses.</p>
 </div>
 <div id="assessment-of-non-linearity" class="section level4">
 <h4>Assessment of non-linearity</h4>
