@@ -3,11 +3,11 @@ title: "Statistics Anxiety and Academic Attainment"
 author: "Emma Crawford, Alice Miller, Leah Cookson, Alexandra Anderson"
 date: "2026-11-19"
 output:
+  html_document:
+    df_print: paged
   pdf_document:
     latex_engine: xelatex
     highlight: null
-  html_document:
-    df_print: paged
 header-includes:
   - \usepackage{fvextra}
   - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,fontsize=\small}
@@ -1098,7 +1098,7 @@ cat("Number of survey clusters:", n_clusters, "\n")
 
 #### Association between statistics anxiety and attainment
 
-The unadjusted relationship between statistics anxiety and attainment was negative (Pearson's $r=-0.169$), corresponding to an approximate Cohen's $d=-0.343$ based on 1,502 participants. The survey-cluster bootstrap 95% confidence interval for $d$ was [$-0.520$, $-0.147$], approximately 81% wider than the conventional confidence interval of [$-0.446$, $-0.241$]. Although both excluded zero, the difference highlights the importance of accounting for within-survey dependence when estimating uncertainty.
+The unadjusted relationship between statistics anxiety and attainment was negative (Pearson's $r=-0.169$), corresponding to an approximate Cohen's $d=-0.343$ based on 1,502 participants. The survey-cluster bootstrap 95% confidence interval for $d$ was [$-0.520$, $-0.147$], approximately 81% wider than the conventional confidence interval, assuming independent observations, of [$-0.446$, $-0.241$]. Although both excluded zero, the difference highlights the importance of accounting for within-survey dependence when estimating uncertainty.
 
 The cluster bootstrap interval is preferred because it accommodates potential within-survey dependence (Field & Welsh, 2007). Nevertheless, uncertainty remains, given the limited number of clusters and the assumption of independence between surveys.
 
