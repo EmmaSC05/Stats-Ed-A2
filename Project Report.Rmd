@@ -1136,7 +1136,7 @@ ggplot(
   )
 ```
 
-Figure 3 illustrates the negative association between statistics anxiety and attainment, with substantial variation in attainment among participants reporting similar anxiety levels. Horizontal bands lilely reflect discrete grading systems and letter-grade conversions, while unusually low attainment values motivate further sensitivity analysis. As the plot combines observations across surveys, the relationshop may partly reflect between-survey differences, motivating the survey-adjusted regression.
+Figure 3 illustrates the negative association between statistics anxiety and attainment, with substantial variation in attainment among participants reporting similar anxiety levels. Horizontal bands lilely reflect discrete grading systems and letter-grade conversions, while unusually low attainment values motivate further sensitivity analysis. As the plot combines observations across surveys, the relationship may partly reflect between-survey differences, motivating the survey-adjusted regression.
 
 
 
