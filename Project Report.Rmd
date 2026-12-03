@@ -617,7 +617,7 @@ desc_option_1,
 
 To examine the distributions of the four anxiety measures, we plotted histograms to identify potential skewness, outliers and floor or ceiling effects.
 
-```{r anxiety-distributions-plot, echo=FALSE, fig.height=3.8, fig.width=6.5, fig.cap="Figure 1: Distribution of mean anxiety scores across the four scales (N = 1,502)."}
+```{r anxiety-distributions-plot, echo=FALSE, fig.height=3.8, fig.width=6.5, fig.cap="Distribution of mean anxiety scores across the four scales (N = 1,502)."}
 smarvus_scored_80 %>%
   select(stars_mean, rmars_s_mean, stars_m_mean, rmars_mean) %>%
   pivot_longer(everything(), names_to = "Scale", values_to = "Score") %>%
@@ -1127,7 +1127,7 @@ cat("Number of survey clusters:", n_clusters, "\n")
 
 #### Association between statistics anxiety and attainment
 
-The unadjusted relationship between statistics anxiety and attainment was negative (Pearson's $r=-0.169$), corresponding to an approximate Cohen's $d=-0.343$ based on 1,502 participants. The survey-cluster bootstrap 95% confidence interval for $d$ was [$-0.520$, $-0.147$], approximately 81% wider than the conventional confidence interval, assuming independent observations, of [$-0.446$, $-0.241$]. Although both excluded zero, the difference highlights the importance of accounting for within-survey dependence when estimating uncertainty.
+The unadjusted relationship between statistics anxiety and attainment was negative (Pearson's $r=-0.169$), corresponding to an approximate Cohen's $d=-0.343$ based on 1,502 participants. The survey-cluster bootstrap 95% confidence interval for $d$ was [$-0.520$, $-0.147$], approximately 81% wider than the conventional confidence interval, which assumes independent observations, of [$-0.446$, $-0.241$]. Although both excluded zero, the difference highlights the importance of accounting for within-survey dependence when estimating uncertainty.
 
 The cluster bootstrap interval is preferred because it accommodates potential within-survey dependence (Field & Welsh, 2007). Nevertheless, uncertainty remains, given the limited number of clusters and the assumption of independence between surveys.
 
@@ -1832,11 +1832,11 @@ knitr::kable(
 
 
 
-As shown in Table 4, all four anxiety measures were strongly positively correlated, with pairwise correlations ranging from 0.751 to 0.889. Notably, STARS and STARS-M exhibited the strongest correlation $r=0.889$, suggesting there is substantial overlap between statistics and mathematics anxiety. However, high correlations alone cannot establish whether the scales measure the same underlying construct.
+As shown in Table 5, all four anxiety measures were strongly positively correlated, with pairwise correlations ranging from 0.751 to 0.889. Notably, STARS and STARS-M exhibited the strongest correlation $r=0.889$, suggesting there is substantial overlap between statistics and mathematics anxiety. However, high correlations alone cannot establish whether the scales measure the same underlying construct.
 
 #### Separate and joint regression models
 
-We initially fit separate linear regression models for each anxiety measure, controlling for survey-level differences. We subsequently include both statistics and mathematics anxiety within each scale family to investigate their conditional associations with attainment. As in the primary analysis, CR2 cluster-robust confidence intervals account for potential within-survey dependence.
+We initially fit separate linear regression models for each anxiety measure, controlling for survey-level differences. We subsequently fitted joint regression models that included both the statistics and mathematics versions from each matched questionnaire pair (the STARS family: STARS and STARS-M; and the R-MARS family: R-MARS-S and R-MARS) investigate their conditional associations with attainment. As in the primary analysis, CR2 cluster-robust confidence intervals account for potential within-survey dependence.
 
 ```{r maths-anxiety-separate-models, include=FALSE}
 anxiety_vars <- c(
@@ -1930,7 +1930,7 @@ joint_results <- bind_rows(
 )
 ```
 
-```{r anxiety-coefficient-plot, echo=FALSE, fig.width=6.5, fig.height=3.5, fig.cap="Estimated change in attainment per one-point increase in anxiety score, with cluster-robust 95% confidence intervals. All models adjust for survey effects."}
+```{r anxiety-coefficient-plot, echo=FALSE, fig.width=6.5, fig.height=3.5, fig.cap="Coefficient comparison chart showing the estimated change in converted attainment (percentage points) for a one-point increase in anxiety score across all four scales, with CR2 cluster-robust 95% confidence intervals."}
 plot_separate <- anxiety_comparison %>%
   mutate(Adjustment = "Separate model")
 
@@ -1976,7 +1976,7 @@ ggplot(coefficient_data,
   theme(legend.position = "bottom")
 ```
 
-As shown in Figure 3, all four anxiety measures were negatively associated with attainment when modelled separately, with coefficients ranging from $-3.15$ to $-2.73$. After adjusting for mathematics anxiety, the statistics anxiety coefficients remained negative, at $-2.86$ for STARS and $-2.18$ for R-MARS-S, with both 95% confidence intervals excluding zero. In contrast, the mathematics anxiety coefficients moved towards zero, with confidence intervals including zero.
+As shown in Figure 6, all four anxiety measures were negatively associated with attainment when modelled separately, with coefficients ranging from $-3.15$ to $-2.73$. After adjusting for mathematics anxiety, the statistics anxiety coefficients remained negative, at $-2.86$ for STARS and $-2.18$ for R-MARS-S, with both 95% confidence intervals excluding zero. In contrast, the mathematics anxiety coefficients moved towards zero, with confidence intervals including zero.
 
 These findings suggest that statistics anxiety retains a negative association with attainment after accounting for mathematics anxiety, although this does not necessarily imply that its association is stronger.
 
@@ -2048,12 +2048,12 @@ r2_comparison <- data.frame(
 
 knitr::kable(
   r2_comparison,
-  digits = 2,
+  digits = 3,
   caption = "Explained variance (%) and additional contributions (percentage points) of anxiety measures."
 )
 ```
 
-As shown in Table 5, survey effects alone explain 26.35% of attainment variation. Statistics anxiety provides a greater additional contribution to explained variance than mathematics anxiety in both scale families (0.43 versus 0.01 percentage points for STARS and 0.34 versus 0.08 for R-MARS). However, these increases are modest, suggesting that much of the explanatory information is shared between the two anxiety measures.
+As shown in Table 6, survey effects alone explain 26.03% of attainment variation. Statistics anxiety provides a greater additional contribution to explained variance than mathematics anxiety in both scale families (0.47 versus 0.001 percentage points for STARS and 0.73 versus 0.002 for R-MARS). However, these increases are modest, suggesting that much of the explanatory information is shared between the two anxiety measures.
 
 #### Comparing regression coefficients
 
@@ -2103,7 +2103,7 @@ knitr::kable(
 )
 ```
 
-As shown in Table 6, the estimated differences are negative in both scale families, indicating stronger estimated negative associations for statistics anxiety per one-point increase in the measured score. However, both confidence intervals include zero. Consequently, there is insufficient evidence to conclude that statistics anxiety has a stronger association with attainment than mathematics anxiety.
+As shown in Table 7, the estimated differences are negative in both scale families, indicating stronger estimated negative associations for statistics anxiety per one-point increase in the measured score. However, both confidence intervals include zero. Consequently, there is insufficient evidence to conclude that statistics anxiety has a stronger association with attainment than mathematics anxiety.
 
 #### Multicollinearity
 
@@ -2133,7 +2133,8 @@ vif_results <- tibble(
 )
 ```
 
-After accounting for survey differences, the correlations between statistics and mathematics anxiety remain high (0.864 and 0.828 for the STARS and R-MARS families, respectively). The corresponding variance inflation factors of 3.94 and 3.19 indicate that multicollinearity reduces the precision of the individual coefficient estimates. This limits our ability to distinguish their separate associations with attainment.
+After accounting for survey differences, the correlations between statistics and mathematics anxiety remain high (0.864 and 0.828 for the STARS and R-MARS families, respectively). This strong overlap partly reflects the shared numerical items across each scale pair as well as closely related underlying constructs. The corresponding variance inflation factors of 3.94 and 3.19 indicate that multicollinearity reduces the precision of the individual coefficient estimates. This limits our ability to distinguish their separate associations with attainment.
+
 
 ## Interpretation and limitations
 
@@ -2143,7 +2144,7 @@ Our secondary analysis found that statistics anxiety provided additional explana
 
 Several limitations should be considered. Converting grades to a common scale does not fully account for differences in grading standards or assessment difficulty across institutions. Furthermore, only a relatively small subset of the original SMARVUS sample had usable attainment and anxiety data, introducing potential selection bias. Differences in questionnaire content and reliability may also affect comparisons between anxiety measures.
 
-Although CR2 cluster-robust inference accounts for potential within-survey dependence and heteroscedasticity, it does not address all possible model misspecification or unmeasured confounding. In particular, factors such as prior mathematical attainment, self-efficacy and general test anxiety were not included in our models.
+Although CR2 cluster-robust standard errors account for potential within-survey dependence and heteroscedasticity, they do not address all possible model shapes or unmeasured variables. In particular, factors such as prior mathematical attainment, self-efficacy and general test anxiety were not included in our models.
 
 Finally, the observational nature of the data prevents causal conclusions. Higher anxiety may contribute to poorer attainment, poorer attainment may increase anxiety, or both may be influenced by other factors. Our findings therefore provide evidence of a modest negative association, rather than demonstrating that statistics anxiety directly causes lower grades.
 
