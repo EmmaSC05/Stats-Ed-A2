@@ -1279,7 +1279,7 @@ par(old_par)
 ```
 The residual-versus-fitted plot shows slight curvature and varying residual dispersion, suggesting possible non-linearity and heteroscedasticity. The Q-Q plot exhibits substantial departures from normality, particularly in the lower tail, indicating unusually large negative residuals. Diagonal bands in the residual plot may reflect repeated attainment values arising from discrete grading systems.
 
-The conventional standard error for STARS was 0.483, increasing to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, robust standard errors adjust estimated uncertainty rather than correcting non-linearity or influential observations, motivating further model check and sensitivity analyses.
+The ordinary least squares standard error for STARS was 0.483, increasing to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, robust standard errors adjust estimated uncertainty rather than correcting non-linearity or influential observations, motivating further model check and sensitivity analyses.
 
 
 
