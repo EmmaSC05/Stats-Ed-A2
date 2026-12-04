@@ -40,14 +40,14 @@ $d=-0.343$, 95% CI $[-0.520,-0.147]$, based on $N=1,502$.
 
 ## Summary of the Analysis Approach
 
-We analysed individual-level SMARVUS data, converting official grades to a common 0–100 scale and applying attention-check exclusions. Anxiety scores were calculated using mean item responses, requiring 80% completion across four scales. Pearson's correlation was converted to an approximate Cohen's $d$, with a survey-cluster bootstrap confidence interval. We calculated confidence intervals that accounted for potential dependence between students within the same SMARVUS sample. Model diagnostics and sensitivity analyses assessed robustness to analytical decisions. Joint regression models investigated whether statistics anxiety provided additional explanatory information beyond mathematics anxiety.
+We analysed individual-level SMARVUS data, converting official grades to a common 0–100 scale and applying attention-check exclusions. Statistics anxiety was measured using mean STARS scores, with at least 80% completion required across all four anxiety scales. We converted Pearson's correlation between statistics anxiety and attainment into an approximate Cohen's $d$, calculating its 95% confidence interval by resampling the 19 SMARVUS samples to account for potential dependence between students within each sample. Model diagnostics and sensitivity analyses assessed robustness to analytical decisions. Joint regression models investigated whether statistics anxiety provided additional explanatory information beyond mathematics anxiety.
 
 
 ## Details of the Analysis
 
 ## Introduction
 
-Many university students experience anxiety when taking compulsory statistics courses, which can interfere with learning and exam performance. While statistics anxiety is thought to be linked to lower academic attainment, its strong overlap with mathematics anxiety makes their individual relationships with grades difficult to separate. Using the SMARVUS dataset (Terry et al., 2023), containing responses from 12,570 students across 35 countries, we investigate the association between statistics anxiety and statistics module attainment while accounting for differences between surveys. We assess the robustness of our findings to alternative analytical decisions and examine whether statistics anxiety provides explanatory information beyond mathematics anxiety. All analyses were conducted in R, with the full code provided in the Appendix. The reported tables, figures and statistical estimates were generated from this analysis.
+Many university students experience anxiety when taking compulsory statistics courses, which can interfere with learning and exam performance. While statistics anxiety is thought to be linked to lower academic attainment, its strong overlap with mathematics anxiety makes their individual relationships with grades difficult to separate. Using the SMARVUS dataset (Terry et al., 2023), containing responses from 12,570 students across 35 countries, we investigate the association between statistics anxiety and statistics module attainment while accounting for differences between participating SMARVUS samples (referred to as 'surveys' in the dataset). We assess the robustness of our findings to alternative analytical decisions and examine whether statistics anxiety provides explanatory information beyond mathematics anxiety. All analyses were conducted in R, with the full code provided in the Appendix. The reported tables, figures and statistical estimates were generated from this analysis.
 
 ### Data Preparation and Participant Exclusions
 
@@ -272,7 +272,7 @@ sum(zero_grades$n)
 
 #### Attention Checks and Exclusion Criteria
 
-Participants failing any of the six recorded attention checks or explicitly declining attention amnesty were excluded. Missing responses were not treated as failures because administration of all checks could not be confirmed across surveys. Using all six checks excluded 37 extra participants compared with using only the first two.
+Participants who failed any of the six recorded attention checks, or who indicated in the attention-amnesty question that they had not answered carefully, were excluded. Missing responses were not treated as failures because administration of all checks could not be confirmed across surveys. Using all six checks excluded 37 extra participants compared with using only the first two.
 
 ```{r attention-checks, include=FALSE}
 # Attention check variables
@@ -935,7 +935,7 @@ To account for potential within-survey dependence, we constructed a percentile-b
 
 #### Survey-Adjusted Regression
 
-Standardising grades does not eliminate differences in assessment practices between institutions. We therefore fitted a linear regression with survey fixed effects (Gelman & Hill, 2007):
+Standardising grades does not eliminate differences in assessment practices between institutions. We therefore fitted a survey-adjusted linear regression, allowing each participating SMARVUS sample to have its own intercept (survey fixed effects) to account for differences in average attainment between samples (Gelman & Hill, 2007):
 
 $$
 Y_{ij}=\alpha_j+\beta X_{ij}+\varepsilon_{ij},
@@ -2122,7 +2122,7 @@ joint_results <- bind_rows(
 ```
 
 
-```{r anxiety-coefficient-plot, echo=FALSE, fig.width=6.5, fig.height=3.5, fig.pos="H", fig.cap="Estimated change in converted attainment for a one-point increase in anxiety score, with CR2 cluster-robust 95% confidence intervals."}
+```{r anxiety-coefficient-plot, echo=FALSE, fig.width=6.5, fig.height=3.5, fig.pos="H", fig.cap="Estimated change in converted attainment (0–100 scale) associated with a one-point increase in anxiety score. Separate models (blue) include each anxiety measure individually, while joint models (red) include both statistics and mathematics anxiety measures from the same questionnaire family (STARS with STARS-M, and R-MARS-S with R-MARS). All models account for differences in average attainment between SMARVUS samples. Horizontal lines represent CR2 cluster-robust 95% confidence intervals, and the dashed vertical line indicates no association."}
 
 plot_separate <- anxiety_comparison %>%
   mutate(Adjustment = "Separate model")
@@ -2243,8 +2243,14 @@ r2_comparison <- data.frame(
 knitr::kable(
   r2_comparison,
   digits = 3,
+  format = "latex",
+  booktabs = TRUE,
+  longtable = FALSE,
   caption = "Explained variance (%) and additional contributions (percentage points) of anxiety measures."
-)
+) %>%
+  kableExtra::kable_styling(
+    latex_options = "HOLD_position"
+  )
 ```
 
 As shown in Table 6, survey effects alone explain 26.03% of attainment variation. Statistics anxiety provides a greater additional contribution to explained variance than mathematics anxiety in both scale families (0.47 versus 0.001 percentage points for STARS and 0.73 versus 0.002 for R-MARS). However, these increases are modest, suggesting that much of the explanatory information is shared between the two anxiety measures.
@@ -2327,8 +2333,7 @@ vif_results <- tibble(
 )
 ```
 
-After accounting for survey differences, the correlations between statistics and mathematics anxiety remain high (0.864 and 0.828 for the STARS and R-MARS families, respectively). This strong overlap may partly reflect shared questionnaire items across each scale pair as well as closely related underlying constructs. The corresponding variance inflation factors of 3.94 and 3.19 indicate that multicollinearity reduces the precision of the individual coefficient estimates. This limits our ability to distinguish their separate associations with attainment.
-
+After accounting for survey differences, the correlations between statistics and mathematics anxiety remain high (0.864 and 0.828 for the STARS and R-MARS families, respectively). This strong overlap may partly reflect shared questionnaire items across each scale pair as well as closely related underlying constructs. The corresponding variance inflation factors (VIFs) were 3.94 and 3.19. VIF measures how much correlation between predictors increases the variance of their estimated regression coefficients. These values indicate that multicollinearity reduces the precision of the individual coefficient estimates, limiting our ability to distinguish their separate associations with attainment.
 
 ## Interpretation and Limitations
 
