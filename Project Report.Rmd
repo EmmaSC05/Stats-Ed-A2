@@ -1068,7 +1068,7 @@ variance_summary <- tibble(
 print(variance_summary)
 ```
 
-```{r Cohen's d effect size, include=FALSE}
+```{r Cohens d effect size, include=FALSE}
 # Extract Pearson correlation and conventional confidence interval
 r_estimate <- unname(stars_cor$estimate)
 r_ci <- stars_cor$conf.int[1:2]
