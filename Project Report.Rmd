@@ -90,7 +90,7 @@ Grades were recorded using different numerical and letter-grade systems. Support
 \text{Scaled grade} = 100\,\frac{\text{Observed grade} - \text{Lowest possible grade}}{\text{Highest possible grade} - \text{Lowest possible grade}}.
 \]
 
-Letter grades were converted using midpoints of published institution-specific percentage bands for York University (York University, 2012), Brawijaya University (Universitas Brawijaya, 2015) and the University of Limerick (University of Limerick, n.d.). Grades without reliable conversion boundaries or with ambiguous entries were excluded. This included 121 grade entries from Vienna and Hungary, whose ordinal grading systems would require an assuming equal spacing between grade categories to be converted to the common scale. These midpoint conversions approximate attainment rather than recover exact percentage marks, and their suitability was assessed through a sensitivity analysis restricted to numerical grades. The applicability of the published Brawijaya boundaries to the surveyed cohort could not be independently confirmed, providing further motivation for the numerical-only sensitivity analysis.
+Letter grades were converted using midpoints of published institution-specific percentage bands for York University (York University, 2012), Brawijaya University (Universitas Brawijaya, 2015) and the University of Limerick (University of Limerick, n.d.). Grades without reliable conversion boundaries or with ambiguous entries were excluded. This included 121 grade entries from Vienna and Hungary, whose ordinal grading systems would require assuming equal spacing between grade categories to be converted to the common scale. These midpoint conversions approximate attainment rather than recover exact percentage marks, and their suitability was assessed through a sensitivity analysis restricted to numerical grades. The applicability of the published Brawijaya boundaries to the surveyed cohort could not be independently confirmed, providing further motivation for the numerical-only sensitivity analysis.
 
 This retained 1,672 participants (1,362 numerical and 310 letter grades). We also retained 16 recorded zero grades, as these could not reliably be distinguished from poor exam performance or a missed assessment (which could itself be linked to high anxiety). Their influence was assessed in a subsequent sensitivity analysis, where we refitted the primary regression after excluding them. Although standardisation placed grades on a common scale, it cannot fully account for differences in institutional grading practices.
 
@@ -751,7 +751,7 @@ ggplot(stars_item_means, aes(x = reorder(Label, Mean), y = Mean, fill = Subscale
 
 ```
 
-Figure 2 shows that exam-related situations recieved the highest anxiety ratings (approximately 3.8–4.0), while everyday numerical interpretation tasks received lower ratings. This suggests that anxiety levels vary across different aspects of statistics-related activities, which may be obscured when using an overall mean score.
+Figure 2 shows that exam-related situations received the highest anxiety ratings (approximately 3.8–4.0), while everyday numerical interpretation tasks received lower ratings. This suggests that anxiety levels vary across different aspects of statistics-related activities, which may be obscured when using an overall mean score.
 
 To check the distribution of our outcome variable before modelling, Figure 3 shows the distribution of converted attainment grades across the 1,502 participants in the final sample (mean = 69.3, SD = 16.9). Grades are concentrated between 60 and 90, with a long left tail stretching down to the 16 recorded zero grades. The pronounced left tail motivates our subsequent investigation of whether unusually low attainment values disproportionately influence the estimated association.
 
@@ -928,7 +928,7 @@ $$
 d=\frac{2r}{\sqrt{1-r^2}}.
 $$
 
-Although this transformation expresses the correlation on the Cohen's $d$ scale, it does not represent an observed standardised difference between two groups, since both variables were analysed continuously. We therefore interpret $d$ as an approximate standardised association, alongside Pearson's $r$ and the regression estimates
+Although this transformation expresses the correlation on the Cohen's $d$ scale, it does not represent an observed standardised difference between two groups, since both variables were analysed continuously. We therefore interpret $d$ as an approximate standardised association, alongside Pearson's $r$ and the regression estimates.
 
 To account for potential within-survey dependence, we constructed a percentile-based 95% confidence interval by resampling entire surveys with replacement across 10,000 bootstrap samples (Field & Welsh, 2007; Davison & Hinkley, 1997). This preserves within-survey clustering but assumes independence between surveys. Importantly, clustering adjusts the estimated uncertainty rather than removing between-survey differences from the effect-size estimate, which remains a pooled measure of association.
 
@@ -1333,7 +1333,7 @@ cat("Coefficient attenuation (%):",
 
 The unadjusted regression estimated a 3.56-point decrease in converted attainment per one-point increase in mean STARS score ($\beta=-3.56$). Introducing survey fixed effects reduced the coefficient magnitude by approximately 11% ($\beta=-3.17$), suggesting that between-survey differences contributed to the pooled association. Nevertheless, the association remained negative after accounting for these differences, indicating that the overall relationship was not solely attributable to differences between survey cohorts.
 
-Using CR2 cluster-robust inference with Satterthwaite adjusted degrees of freedom ($df=8.78$), the survey-adjusted coefficient remained negative (95% CI [$-4.92$, $-1.42$], $p=0.00273$). Thus, within surveys, students who scored one point higher on STARS achieved grades approximately 3.17 points lower on the converted attainment scale. A one-standard-deviation increase in STARS was associated with a decrease of approximately 2.54 attainment points, equivalent to 0.15 attainment standard deviations.
+Using CR2 cluster-robust inference with Satterthwaite adjusted degrees of freedom ($df=8.78$), the survey-adjusted coefficient remained negative (95% CI [$-4.92$, $-1.42$], $p=0.00273$). Thus, within surveys, A one-point higher STARS score was associated with approximately 3.17 points lower predicted attainment within surveys, on average. A one-standard-deviation increase in STARS was associated with a decrease of approximately 2.54 attainment points, equivalent to 0.15 attainment standard deviations.
 
 Survey effects alone explained 26.0% of attainment variation, increasing to 28.1% when STARS was included ($\Delta R^2=0.0209$). Statistics anxiety therefore accounted for an additional 2.09 percentage points of total attainment variation, equivalent to 2.83% of the variation remaining after survey adjustment (partial $R^2=0.0283$). Despite statistical evidence of a negative association, the limited explanatory contribution suggests that anxiety alone is unlikely to provide accurate individual-level predictions of attainment.
 
@@ -1382,7 +1382,7 @@ par(old_par)
 ```
 The residual-versus-fitted plot shows slight curvature and varying residual dispersion, suggesting possible non-linearity and heteroscedasticity. The Q-Q plot exhibits substantial departures from normality, particularly in the lower tail, indicating unusually large negative residuals. Diagonal bands in the residual plot may reflect repeated attainment values arising from discrete grading systems.
 
-The conventional OLS standard error for STARS was 0.483, compared to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, CR2 standard errors only adjust the confidence intervals and p-values; they do not fix a curved relationship or prevent extreme observations from impacting the regression line. We therefore check for non-linearity and influential observations in the following sections.
+The conventional OLS standard error for STARS was 0.483, compared to 0.507 under HC3 and 0.769 under CR2. The CR2 estimate was approximately 59% larger than the conventional standard error, highlighting the importance of accounting for potential within-survey dependence. However, CR2 standard errors only adjust the confidence intervals and p-values; they do not fix a curved relationship or prevent extreme observations from impacting the regression line. We therefore checked for non-linearity and influential observations in the following sections.
 
 
 
@@ -2332,7 +2332,7 @@ After accounting for survey differences, the correlations between statistics and
 
 ## Interpretation and Limitations
 
-Overall, higher statistics anxiety was associated with lower academic attainment, even after accounting for differences between surveys. Although the association was modest, a one-standard-deviation difference in STARS was associated with a decrease of approximately 2.54 attainment points, which could be educationally consequential for students near assessment or classification boundaries. Nevertheless, the small partial $R^2$ indicates that anxiety represents only one of many factors associated with attainment. Our findings motivate further investigation of anxiety-reduction strategies but do not establish that reducing anxiety would improve academic performance.
+Overall, higher statistics anxiety was associated with lower academic attainment, even after accounting for differences between surveys. Although the association was modest, a one-standard-deviation increase in STARS was associated with a decrease of approximately 2.54 attainment points, which could be educationally consequential for students near assessment or classification boundaries. Nevertheless, the small partial $R^2$ indicates that anxiety represents only one of many factors associated with attainment. Our findings motivate further investigation of anxiety-reduction strategies but do not establish that reducing anxiety would improve academic performance.
 
 Our secondary analysis found that statistics anxiety provided additional explanatory information beyond mathematics anxiety, although the incremental explained variance was small. Direct coefficient comparisons provided some evidence of a stronger negative association for statistics anxiety, but this difference was statistically significant only within the STARS family. The substantial overlap between anxiety measures and uncertainty surrounding the coefficient differences limit our ability to distinguish their individual contributions.
 
@@ -2340,7 +2340,7 @@ Several limitations should be considered. Converting grades to a common scale do
 
 Although CR2 cluster-robust standard errors account for potential within-survey dependence and heteroscedasticity, they do not address all possible model shapes or unmeasured variables. In particular, factors such as prior mathematical attainment, self-efficacy and general test anxiety were not included in our models.
 
-Finally, the observational nature of the data prevents causal conclusions. Although official grades relate to modules participants were taking when anxiety was measured, prior performance within these modules may already have influenced anxiety. Higher anxiety may contribute to poorer attainment, poorer performance may increase anxiety, or both may reflect shared underlying factors. Further research incorporating baseline attainment, or experimental evaluation of anxiety-reduction interventions, would be needed to investigate these mechanisms more convincingly.
+Finally, the observational nature of the data prevents causal conclusions. Although official grades relate to modules participants were taking when anxiety was measured, prior performance within these modules may already have influenced anxiety. Higher anxiety may contribute to poorer attainment, poorer performance may increase anxiety, or both may reflect shared underlying factors. Further research incorporating baseline attainment or experimentally evaluating anxiety-reduction interventions would be needed to investigate these mechanisms more convincingly.
 
 ## Conclusion
 
