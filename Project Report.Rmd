@@ -40,7 +40,7 @@ $d=-0.343$, 95% CI $[-0.520,-0.147]$, based on $N=1,502$.
 
 ## Summary of the Analysis Approach
 
-We analysed individual-level SMARVUS data, converting official grades to a common 0–100 scale and applying attention-check exclusions. Anxiety scores were calculated using mean item responses, requiring 80% completion across four scales. Pearson's correlation was converted to an approximate Cohen's $d$, with a survey-cluster bootstrap confidence interval. Survey fixed-effects regression with CR2 cluster-robust inference accounted for baseline attainment differences and within-survey dependence. Model diagnostics and sensitivity analyses assessed robustness to analytical decisions. Joint regression models investigated whether statistics anxiety provided additional explanatory information beyond mathematics anxiety.
+We analysed individual-level SMARVUS data, converting official grades to a common 0–100 scale and applying attention-check exclusions. Anxiety scores were calculated using mean item responses, requiring 80% completion across four scales. Pearson's correlation was converted to an approximate Cohen's $d$, with a survey-cluster bootstrap confidence interval. We calculated confidence intervals that accounted for potential dependence between students within the same SMARVUS sample. Model diagnostics and sensitivity analyses assessed robustness to analytical decisions. Joint regression models investigated whether statistics anxiety provided additional explanatory information beyond mathematics anxiety.
 
 
 ## Details of the Analysis
@@ -90,7 +90,7 @@ Grades were recorded using different numerical and letter-grade systems. Support
 \text{Scaled grade} = 100\,\frac{\text{Observed grade} - \text{Lowest possible grade}}{\text{Highest possible grade} - \text{Lowest possible grade}}.
 \]
 
-Letter grades were converted using midpoints of published institution-specific percentage bands for York University (York University, 2012), Brawijaya University (Universitas Brawijaya, 2015) and the University of Limerick (University of Limerick, n.d.). Grades without reliable conversion boundaries or with ambiguous entries were excluded. This included 121 grade entries from Vienna and Hungary, whose ordinal grading systems would require an equal-spacing assumption to be converted to the common scale. These midpoint conversions approximate attainment rather than recover exact percentage marks, and their suitability was assessed through a sensitivity analysis restricted to numerical grades. The applicability of the published Brawijaya boundaries to the surveyed cohort could not be independently confirmed, providing further motivation for the numerical-only sensitivity analysis.
+Letter grades were converted using midpoints of published institution-specific percentage bands for York University (York University, 2012), Brawijaya University (Universitas Brawijaya, 2015) and the University of Limerick (University of Limerick, n.d.). Grades without reliable conversion boundaries or with ambiguous entries were excluded. This included 121 grade entries from Vienna and Hungary, whose ordinal grading systems would require an assuming equal spacing between grade categories to be converted to the common scale. These midpoint conversions approximate attainment rather than recover exact percentage marks, and their suitability was assessed through a sensitivity analysis restricted to numerical grades. The applicability of the published Brawijaya boundaries to the surveyed cohort could not be independently confirmed, providing further motivation for the numerical-only sensitivity analysis.
 
 This retained 1,672 participants (1,362 numerical and 310 letter grades). We also retained 16 recorded zero grades, as these could not reliably be distinguished from poor exam performance or a missed assessment (which could itself be linked to high anxiety). Their influence was assessed in a subsequent sensitivity analysis, where we refitted the primary regression after excluding them. Although standardisation placed grades on a common scale, it cannot fully account for differences in institutional grading practices.
 
@@ -272,8 +272,6 @@ sum(zero_grades$n)
 
 #### Attention Checks and Exclusion Criteria
 
-
-
 Participants failing any of the six recorded attention checks or explicitly declining attention amnesty were excluded. Missing responses were not treated as failures because administration of all checks could not be confirmed across surveys. Using all six checks excluded 37 extra participants compared with using only the first two.
 
 ```{r attention-checks, include=FALSE}
@@ -413,16 +411,12 @@ write_csv(exclusion_flow, "exclusion_flow.csv")
 
 #### Overview of the Four Anxiety Scales
 
-
-
-
 The SMARVUS dataset contains four anxiety scales: the Statistics Anxiety Rating Scale (STARS; 23 items), the Revised Mathematics Anxiety Rating Scale (R-MARS; 20 items), and their adapted counterparts, STARS-M (23 items) and R-MARS-S (20 items). The adapted versions replace statistics-related wording with mathematics-related wording, or vice versa, allowing for comparison between statistics and mathematics anxiety using similar questionnaire formats (Terry et al., 2023).
 
 All items are rated from 1 (low anxiety) to 5 (high anxiety). Three STARS items and one R-MARS item are shared with their respective adapted versions but were asked only once in the questionnaire. We therefore included these items in both versions to preserve the scale structures. Terry et al. (2023) included four supplementary numerical items to compare alternative item wordings. As these were not part of the standard 20-item scales, they were excluded.
 
 
 #### Investigating Missing Entries
-
 
 
 Before scoring, we confirmed that all observed responses fell within the expected 1-5 range. Among the 1,534 retained participants, partial missingness affected 6-35 participants per scale, while 1-15 had no recorded responses for an entire scale. Missingness was therefore relatively limited, supporting the use of a minimum-completion threshold rather than requiring fully complete questionnaires.
